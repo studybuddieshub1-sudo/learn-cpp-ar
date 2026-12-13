@@ -1,0 +1,1858 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>C++ بالبسيط — تعلّم ++C وتمرّن بنفسك</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<style>
+/* ==========================================================================
+   1. DESIGN TOKENS & 4-COLOR PALETTE
+   Palette: Deep Navy (#020B38), Dark Navy (#0D2149), Royal Navy (#244075), Warm Cream (#FFF2CE)
+   ========================================================================== */
+:root{
+  --navy-deep:#020B38;
+  --navy-dark:#0D2149;
+  --navy-mid:#244075;
+  --cream:#FFF2CE;
+  --cream-strong:#F4DF9F;
+
+  /* Light Mode (Warm Cream default) */
+  --bg:#FAF6EB;
+  --surface:#FFFFFF;
+  --soft:#FBF4E2;
+  --card:#F3E8CC;
+  --fg:#020B38;
+  --muted:#475B7D;
+  --line:#DFD1AC;
+
+  --accent-ui:#244075;
+  --btn-prim-bg:#0D2149;
+  --btn-prim-fg:#FFF2CE;
+  --btn-prim-hover:#244075;
+  --btn-cta-bg:#FFF2CE;
+  --btn-cta-fg:#020B38;
+
+  --ok:#147A52;
+  --ok-text:#0E5E3E;
+  --ok-bg:#E1F5EC;
+  --ok-dot:#1DA670;
+  --err:#C72C2C;
+  --err-text:#9E1C1C;
+  --err-bg:#FDEAEA;
+
+  --code-bg:#020B38;
+  --code-surface:#0D2149;
+  --code-fg:#F5EEDB;
+  --focus:#244075;
+  --shadow:0 20px 44px -22px rgba(2,11,56,.22);
+  --font:'Cairo',system-ui,'Segoe UI',Tahoma,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+
+:root[data-theme="dark"]{
+  --bg:#020B38;
+  --surface:#0D2149;
+  --soft:#08163A;
+  --card:#132B5C;
+  --fg:#FFF2CE;
+  --muted:#B7C5DF;
+  --line:#244075;
+
+  --accent-ui:#FFF2CE;
+  --btn-prim-bg:#FFF2CE;
+  --btn-prim-fg:#020B38;
+  --btn-prim-hover:#F4DF9F;
+  --btn-cta-bg:#FFF2CE;
+  --btn-cta-fg:#020B38;
+
+  --ok:#3AD296;
+  --ok-text:#6BE8B6;
+  --ok-bg:#0D2F2A;
+  --ok-dot:#3AD296;
+  --err:#FF7B7B;
+  --err-text:#FFA0A0;
+  --err-bg:#381620;
+
+  --code-bg:#010726;
+  --code-surface:#09173B;
+  --code-fg:#FFF2CE;
+  --focus:#FFF2CE;
+  --shadow:0 22px 48px -22px rgba(0,0,0,.78);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:1rem;line-height:1.7;transition:background-color .3s ease,color .3s ease}
+button,input,textarea,select{font-family:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.app{overflow-x:clip}
+.wrap{max-width:1140px;margin-inline:auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+
+/* ==========================================================================
+   2. HERO & TOP NAVIGATION
+   ========================================================================== */
+.hero{
+  position:relative;overflow:hidden;color:#FFF2CE;
+  padding:1.2rem 0 3.6rem;
+  background:linear-gradient(125deg,#020B38 0%,#0D2149 42%,#244075 76%,#020B38 100%);
+  background-size:280% 280%;
+  animation:gradientShift 18s ease-in-out infinite;
+  border-bottom:3px solid rgba(255,242,206,.18);
+}
+.hero :focus-visible{outline-color:#FFF2CE}
+.shape{position:absolute;pointer-events:none;border-radius:50%}
+.s1{width:240px;height:240px;background:rgba(36,64,117,.42);top:-70px;left:5%;animation:drift 15s ease-in-out infinite}
+.s2{width:92px;height:92px;border:3px solid rgba(255,242,206,.35);border-radius:22px;bottom:14%;right:44%;animation:spin 24s linear infinite}
+.s3{width:170px;height:170px;border:2px solid rgba(255,242,206,.14);bottom:-50px;left:28%;animation:drift 18s ease-in-out infinite reverse}
+.s4{width:22px;height:22px;background:#FFF2CE;opacity:.75;top:24%;right:47%;animation:drift 9s ease-in-out infinite}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;position:relative;z-index:2}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:900;font-size:1.3rem;color:#FFF2CE}
+.logo{background:#FFF2CE;color:#020B38;border-radius:10px;padding:.12rem .58rem;font-family:var(--mono);font-weight:700;direction:ltr;font-size:1rem}
+.nav-actions{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.toplink{
+  display:inline-flex;align-items:center;gap:.38rem;
+  color:#FFF2CE;font-weight:700;background:rgba(255,242,206,.08);
+  border:1px solid rgba(255,242,206,.18);cursor:pointer;
+  font-size:.9rem;padding:.42rem .78rem;border-radius:10px;
+  transition:background-color .2s ease,transform .2s ease,border-color .2s ease;
+}
+.toplink:hover{background:rgba(255,242,206,.18);border-color:#FFF2CE;transform:translateY(-1px)}
+.toplink.highlight{background:#FFF2CE;color:#020B38;border-color:#FFF2CE}
+.toplink.highlight:hover{background:#F4DF9F}
+
+.hero-grid{position:relative;z-index:2;display:grid;gap:2.2rem;align-items:center;padding-top:2.4rem}
+@media(min-width:900px){.hero-grid{grid-template-columns:1.1fr .9fr}}
+.hero h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.22;font-weight:900;margin:0 0 1rem;color:#FFF2CE}
+.hero h1 em{font-style:normal;color:#020B38;background:#FFF2CE;padding:0 .35em;border-radius:10px;display:inline-block}
+.tagline{font-size:1.1rem;color:#DCE4F5;max-width:35rem;margin:0 0 1.7rem}
+.hero-cta-row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.45rem;
+  padding:.75rem 1.35rem;border-radius:12px;border:2px solid transparent;
+  font-weight:800;font-size:.98rem;cursor:pointer;
+  transition:transform .2s ease,box-shadow .2s ease,background-color .2s ease,border-color .2s ease,opacity .2s;
+}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:not(:disabled):hover{transform:translateY(-2px)}
+.btn-cta{background:var(--btn-cta-bg);color:var(--btn-cta-fg);font-size:1.1rem;padding:.85rem 1.75rem;box-shadow:0 14px 30px -12px rgba(0,0,0,.55)}
+.btn-cta:hover{background:#F4DF9F}
+.btn-hero-ghost{background:rgba(255,242,206,.1);color:#FFF2CE;border-color:rgba(255,242,206,.38);font-size:1rem;padding:.82rem 1.35rem}
+.btn-hero-ghost:hover{background:rgba(255,242,206,.2);border-color:#FFF2CE}
+.btn-primary{background:var(--btn-prim-bg);color:var(--btn-prim-fg);border-color:var(--btn-prim-bg)}
+.btn-primary:not(:disabled):hover{background:var(--btn-prim-hover);border-color:var(--btn-prim-hover)}
+.btn-ghost{background:transparent;color:var(--fg);border-color:var(--line)}
+.btn-ghost:not(:disabled):hover{border-color:var(--accent-ui);background:var(--soft)}
+.btn-ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.btn-danger{background:var(--err);color:#fff;border-color:var(--err)}
+.btn-sm{padding:.45rem .85rem;font-size:.86rem;border-radius:10px}
+
+.win{
+  background:#010726;border-radius:16px;
+  box-shadow:0 30px 60px -24px rgba(0,0,0,.72);
+  overflow:hidden;direction:ltr;animation:float 7s ease-in-out infinite;
+  border:1px solid rgba(255,242,206,.2);
+}
+.win-bar{display:flex;align-items:center;gap:.42rem;padding:.72rem .95rem;background:rgba(255,242,206,.06);font-family:var(--mono);font-size:.78rem;color:#B7C5DF}
+.win-bar i{width:11px;height:11px;border-radius:50%;display:block}
+.win-bar i:nth-child(1){background:#FFF2CE}
+.win-bar i:nth-child(2){background:#6E8CC4}
+.win-bar i:nth-child(3){background:#244075}
+.win-bar span{margin-left:.6rem}
+.win pre{margin:0;padding:1.1rem 1.25rem;font-family:var(--mono);font-size:.92rem;line-height:1.75;color:#FFF2CE;overflow-x:auto}
+.caret{display:inline-block;width:.55em;height:1.05em;background:#FFF2CE;vertical-align:text-bottom;animation:blink 1s steps(1) infinite}
+
+/* ==========================================================================
+   3. SECTIONS, PROGRESS BAR & LESSON CARDS
+   ========================================================================== */
+.section{padding-block:2.8rem}
+.sec-head{display:grid;gap:1.3rem;margin-bottom:1.7rem}
+@media(min-width:800px){.sec-head{grid-template-columns:1fr minmax(260px,380px);align-items:end}}
+.sec-head h2{margin:0 0 .35rem;font-size:clamp(1.55rem,3.4vw,2.05rem);font-weight:900;line-height:1.3}
+.sec-head h2::after{content:"";display:block;width:54px;height:4px;border-radius:4px;background:var(--accent-ui);margin-top:.45rem}
+.sec-head p{margin:0;color:var(--muted)}
+
+.progress{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:.9rem 1.1rem;box-shadow:var(--shadow)}
+.progress-top{display:flex;justify-content:space-between;gap:1rem;font-weight:700;font-size:.95rem;margin-bottom:.5rem}
+.track{height:12px;border-radius:99px;background:var(--card);overflow:hidden;border:1px solid var(--line)}
+.fill-bar{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#244075,#0D2149);transition:width .65s cubic-bezier(.3,1,.4,1)}
+:root[data-theme="dark"] .fill-bar{background:linear-gradient(90deg,#FFF2CE,#C9B375)}
+
+.js-on .reveal{opacity:.35;transform:translateY(18px);transition:opacity .65s ease,transform .65s ease}
+.js-on .reveal.in{opacity:1;transform:none}
+
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:.9rem}
+@media(min-width:640px){.cards{grid-template-columns:repeat(4,1fr);gap:1.05rem}}
+.card{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:.48rem;min-width:0;
+  padding:1.25rem .65rem 1.15rem;border:1.5px solid var(--line);border-radius:18px;
+  background:var(--surface);color:var(--fg);cursor:pointer;overflow:hidden;
+  transition:background-color .35s ease,color .35s ease,transform .28s cubic-bezier(.3,1.5,.5,1),box-shadow .28s ease,border-color .28s ease;
+}
+.card:hover{transform:translateY(-4px) scale(1.03);border-color:var(--accent-ui);box-shadow:0 14px 28px -12px rgba(2,11,56,.35)}
+.card .ico{width:54px;height:54px;border-radius:15px;display:grid;place-items:center;background:var(--card);color:var(--navy-mid);transition:background-color .35s ease,color .35s ease}
+:root[data-theme="dark"] .card .ico{color:#FFF2CE}
+.card:hover .ico,.card.pop .ico{animation:bounce .58s ease}
+.card .t{font-weight:800;font-size:1.02rem;line-height:1.3}
+.card .e{font-family:var(--mono);font-size:.74rem;opacity:.75;direction:ltr}
+.card::after{content:"";position:absolute;inset-inline:0;bottom:0;height:5px;background:var(--cream);transform:scaleX(0);transform-origin:right;transition:transform .45s cubic-bezier(.3,1,.4,1)}
+.card.active{background:linear-gradient(145deg,#020B38,#244075);color:#FFF2CE;border-color:#244075}
+.card.active .ico{background:rgba(255,242,206,.16);color:#FFF2CE}
+.card.active::after{transform:scaleX(1)}
+.dots{display:flex;gap:5px;margin-top:.15rem;flex-wrap:wrap;justify-content:center}
+.dot{width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;opacity:.5}
+.dot.ok{background:var(--ok-dot);border-color:var(--ok-dot);opacity:1}
+.dot.no{background:var(--err);border-color:var(--err);opacity:1}
+
+/* ==========================================================================
+   4. LESSON PANEL & PRACTICE ENGINE (MCQ, FILL, BUG, FULL CODE)
+   ========================================================================== */
+.panel{background:var(--surface);border:1.5px solid var(--line);border-radius:22px;padding:clamp(1rem,3vw,2rem);box-shadow:var(--shadow);margin-top:1.7rem}
+.panel.enter{animation:enterPanel .5s cubic-bezier(.3,1,.4,1) both}
+.lesson-head{display:flex;align-items:center;gap:.9rem;margin-bottom:1.35rem;flex-wrap:wrap}
+.lh-icon{width:58px;height:58px;border-radius:16px;background:linear-gradient(135deg,#020B38,#244075);color:#FFF2CE;display:grid;place-items:center;flex:none}
+.lesson-head h3{margin:0;font-size:1.55rem;font-weight:900;line-height:1.2}
+.lesson-head .en{margin:0;font-family:var(--mono);font-size:.84rem;color:var(--muted);direction:ltr;text-align:right}
+.head-tools{margin-inline-start:auto;display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.score-chip{padding:.32rem .9rem;border-radius:99px;border:1.5px solid var(--line);background:var(--soft);font-weight:800;font-size:.92rem}
+
+.lesson-grid{display:grid;gap:1.5rem}
+@media(min-width:960px){.lesson-grid{grid-template-columns:1fr 1.05fr;align-items:start}}
+.explain,.practice{min-width:0}
+.intro{margin:0 0 1rem;font-size:1.06rem}
+.points{margin:0 0 1.25rem;padding:0;list-style:none;display:grid;gap:.52rem}
+.points li{position:relative;padding-inline-start:1.45rem}
+.points li::before{content:"";position:absolute;inset-inline-start:0;top:.68em;width:8px;height:8px;border-radius:3px;background:var(--accent-ui);transform:rotate(45deg)}
+.ic{direction:ltr;unicode-bidi:isolate;font-family:var(--mono);font-size:.87em;background:var(--card);color:var(--fg);padding:.08em .42em;border-radius:6px;font-weight:600}
+
+.code-wrap{position:relative;border-radius:14px;overflow:hidden;border:1px solid rgba(255,242,206,.16)}
+.code-bar{display:flex;align-items:center;justify-content:space-between;padding:.45rem .85rem;background:var(--code-surface);border-bottom:1px solid rgba(255,242,206,.12);direction:ltr}
+.code-tag{font-family:var(--mono);font-size:.75rem;color:#B7C5DF;letter-spacing:.06em;font-weight:600}
+.copy-btn{background:rgba(255,242,206,.12);color:#FFF2CE;border:1px solid rgba(255,242,206,.24);border-radius:8px;padding:.2rem .65rem;font-size:.78rem;font-weight:700;cursor:pointer;transition:background-color .2s}
+.copy-btn:hover{background:#FFF2CE;color:#020B38}
+.code{margin:0;direction:ltr;text-align:left;background:var(--code-bg);color:var(--code-fg);font-family:var(--mono);font-size:.89rem;line-height:1.75;padding:1rem 1.1rem;overflow-x:auto;white-space:pre;tab-size:4}
+.code.sm{padding:.88rem 1rem;margin:.25rem 0 1rem;border-radius:12px;border:1px solid rgba(255,242,206,.14)}
+.code code{font-family:inherit}
+.t-k{color:#8CB8FF;font-weight:600}
+.t-s{color:#FFD08A}
+.t-n{color:#7CE8B5}
+.t-c{color:#8194B5;font-style:italic}
+.t-p{color:#D4B8FF}
+.t-blank{color:#020B38;background:#FFF2CE;border-radius:4px;padding:0 .24em;font-weight:700}
+
+/* Practice box */
+.practice{background:var(--soft);border:1.5px solid var(--line);border-radius:18px;padding:1.15rem}
+.p-head{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.95rem;flex-wrap:wrap}
+.p-head h4{margin:0;font-size:1.15rem;font-weight:800}
+.steps{display:flex;gap:.38rem;flex-wrap:wrap;align-items:center}
+.step{width:28px;height:9px;padding:0;border:0;border-radius:99px;background:var(--line);cursor:pointer;transition:background-color .25s ease,transform .2s ease}
+.step:hover{transform:scaleY(1.35)}
+.step.cur{background:var(--accent-ui);transform:scaleY(1.25)}
+.step.ok{background:var(--ok-dot)}
+.step.no{background:var(--err)}
+.step.is-code{border:1.5px solid var(--accent-ui)}
+
+.ex-top-row{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin-bottom:.55rem}
+.chip{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .75rem;border-radius:99px;background:var(--btn-prim-bg);color:var(--btn-prim-fg);font-size:.8rem;font-weight:800}
+.chip.code-chip{background:#244075;color:#FFF2CE;border:1px solid rgba(255,242,206,.35)}
+.quick-code-btn{background:transparent;border:1.5px dashed var(--accent-ui);color:var(--accent-ui);border-radius:99px;padding:.18rem .7rem;font-size:.78rem;font-weight:800;cursor:pointer;transition:background-color .2s,color .2s}
+.quick-code-btn:hover{background:var(--accent-ui);color:var(--bg)}
+
+.q{margin:0 0 .7rem;font-weight:700;font-size:1.03rem;line-height:1.6}
+.opts{display:grid;gap:.55rem}
+.opt{display:flex;align-items:center;gap:.75rem;width:100%;text-align:start;padding:.7rem .9rem;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);font-size:.98rem;cursor:pointer;transition:border-color .2s,background-color .2s,transform .2s,box-shadow .2s}
+.opt:disabled{cursor:default}
+.opt:not(:disabled):hover{border-color:var(--accent-ui);transform:translateX(-3px)}
+.opt .l{flex:none;width:28px;height:28px;border-radius:8px;background:var(--card);display:grid;place-items:center;font-weight:800;font-size:.85rem}
+.opt code{font-family:var(--mono);direction:ltr;unicode-bidi:isolate}
+.opt.sel{border-color:var(--accent-ui);box-shadow:0 0 0 3px rgba(36,64,117,.22)}
+.opt.sel .l{background:var(--btn-prim-bg);color:var(--btn-prim-fg)}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.opt.wrong{border-color:var(--err);background:var(--err-bg)}
+
+.bug{display:grid;gap:.36rem;margin-bottom:.4rem}
+.bl{display:flex;align-items:center;gap:.8rem;width:100%;direction:ltr;text-align:left;padding:.52rem .85rem;border-radius:10px;border:1.5px solid rgba(255,242,206,.12);background:var(--code-bg);color:var(--code-fg);cursor:pointer;font-family:var(--mono);font-size:.9rem;white-space:pre;overflow-x:auto;transition:border-color .2s,transform .2s}
+.bl:not(:disabled):hover{border-color:#FFF2CE;transform:translateX(3px)}
+.bl:disabled{cursor:default}
+.bl .ln{flex:none;width:1.4rem;color:#8194B5;text-align:right}
+.bl code{font-family:inherit}
+.bl.sel{border-color:#FFF2CE;box-shadow:0 0 0 3px rgba(255,242,206,.22)}
+.bl.right{border-color:#3AD296;box-shadow:0 0 0 3px rgba(58,210,150,.25)}
+.bl.wrong{border-color:#FF7B7B;background:#3A121C}
+
+.fl{display:block;font-weight:700;margin:.2rem 0 .4rem;font-size:.95rem}
+.fill{width:100%;direction:ltr;text-align:left;font-family:var(--mono);font-size:1.02rem;padding:.7rem .9rem;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);transition:border-color .2s,box-shadow .2s}
+.fill:focus{outline:none;border-color:var(--accent-ui);box-shadow:0 0 0 3px rgba(36,64,117,.22)}
+.fill.right{border-color:var(--ok);background:var(--ok-bg)}
+.fill.wrong{border-color:var(--err);background:var(--err-bg)}
+
+/* Full Code Exercise Editor */
+.code-editor-box{border-radius:14px;overflow:hidden;border:1.5px solid var(--line);background:var(--code-bg);margin-top:.3rem}
+.code-editor-bar{display:flex;align-items:center;justify-content:space-between;padding:.45rem .85rem;background:var(--code-surface);color:#B7C5DF;font-family:var(--mono);font-size:.76rem;direction:ltr}
+.code-editor{
+  width:100%;min-height:155px;resize:vertical;border:0;outline:none;
+  padding:.95rem 1rem;direction:ltr;text-align:left;
+  background:var(--code-bg);color:var(--code-fg);
+  font-family:var(--mono);font-size:.9rem;line-height:1.7;tab-size:4;
+}
+.code-editor:disabled{opacity:.82}
+.code-editor-box.right{border-color:var(--ok);box-shadow:0 0 0 3px rgba(29,166,112,.22)}
+.code-editor-box.wrong{border-color:var(--err);box-shadow:0 0 0 3px rgba(199,44,44,.22)}
+.sol-wrap{margin-top:.75rem}
+.sol-label{font-weight:800;font-size:.9rem;margin:0 0 .4rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+
+.hint{margin:.45rem 0 0;font-size:.84rem;color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem;align-items:center}
+.fb{position:relative;overflow:hidden;margin-top:1rem;border-radius:14px;padding:.95rem 1rem}
+.fb p{margin:0 0 .35rem}.fb p:last-child{margin:0}
+.fb-t{font-weight:900;font-size:1.1rem}
+.fb.ok{background:var(--ok-bg);border:1.5px solid var(--ok)}
+.fb.ok .fb-t{color:var(--ok-text)}
+.fb.no{background:var(--err-bg);border:1.5px solid var(--err);animation:shake .45s ease}
+.fb.no .fb-t{color:var(--err-text)}
+.conf{position:absolute;top:40%;left:50%;width:9px;height:9px;border-radius:2px;opacity:0;pointer-events:none;background:var(--c);animation:conf .95s ease-out forwards}
+.sum{text-align:center;padding:1.1rem .5rem}
+.sum .big{font-size:2.9rem;font-weight:900;line-height:1.1;margin:0}
+.sum .actions{justify-content:center}
+
+/* ==========================================================================
+   5. DEDICATED CODE CHALLENGES BANK SECTION (سؤال كامل + كود الحل)
+   ========================================================================== */
+.bank-section{background:var(--soft);border-top:1.5px solid var(--line);border-bottom:1.5px solid var(--line)}
+.bank-head-actions{display:flex;gap:.65rem;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.bank-grid{display:grid;gap:1rem;grid-template-columns:1fr}
+@media(min-width:720px){.bank-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1050px){.bank-grid{grid-template-columns:repeat(3,1fr)}}
+.bank-card{
+  display:flex;flex-direction:column;gap:.7rem;
+  background:var(--surface);border:1.5px solid var(--line);border-radius:18px;
+  padding:1.15rem;box-shadow:var(--shadow);
+  transition:transform .25s ease,border-color .25s ease;
+}
+.bank-card:hover{transform:translateY(-3px);border-color:var(--accent-ui)}
+.bank-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.bank-lesson-tag{display:inline-flex;align-items:center;gap:.35rem;font-size:.82rem;font-weight:800;padding:.2rem .68rem;border-radius:99px;background:var(--card);color:var(--fg)}
+.bank-status{font-size:.78rem;font-weight:800;padding:.18rem .6rem;border-radius:99px;background:var(--soft);color:var(--muted);border:1px solid var(--line)}
+.bank-status.ok{background:var(--ok-bg);color:var(--ok-text);border-color:var(--ok)}
+.bank-status.no{background:var(--err-bg);color:var(--err-text);border-color:var(--err)}
+.bank-q{margin:0;font-weight:700;font-size:.96rem;line-height:1.6;flex:1}
+.bank-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.2rem}
+.bank-sol-preview{margin-top:.35rem;border-radius:10px;overflow:hidden;border:1px solid rgba(255,242,206,.16)}
+.bank-sol-preview .code{font-size:.8rem;padding:.75rem .85rem}
+
+/* ==========================================================================
+   6. INTERACTIVE C++ CALCULATOR SECTION
+   ========================================================================== */
+.calc-grid{display:grid;gap:1.5rem;align-items:start}
+@media(min-width:920px){.calc-grid{grid-template-columns:minmax(290px,390px) 1fr}}
+.calc-device{background:linear-gradient(160deg,#020B38 0%,#0D2149 100%);color:#FFF2CE;border-radius:22px;padding:1.25rem;border:2px solid #244075;box-shadow:0 22px 46px -20px rgba(2,11,56,.6)}
+.calc-screen{background:#010726;border:1.5px solid rgba(255,242,206,.2);border-radius:14px;padding:.9rem 1rem;margin-bottom:1rem;direction:ltr;text-align:right;min-height:92px;display:flex;flex-direction:column;justify-content:space-between}
+.calc-expr{font-family:var(--mono);font-size:.86rem;color:#99ADD0;min-height:1.3em;word-break:break-all}
+.calc-val{font-family:var(--mono);font-size:2rem;font-weight:700;color:#FFF2CE;word-break:break-all;line-height:1.2}
+.calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:.55rem;direction:ltr}
+.ckey{
+  height:52px;border-radius:12px;border:1.5px solid rgba(255,242,206,.16);
+  background:#132B5C;color:#FFF2CE;font-family:var(--mono);font-size:1.1rem;font-weight:700;
+  cursor:pointer;transition:transform .12s ease,background-color .2s ease,border-color .2s ease;
+}
+.ckey:hover{background:#244075;border-color:#FFF2CE;transform:translateY(-1px)}
+.ckey:active{transform:scale(.96)}
+.ckey.op{background:#244075;color:#FFF2CE;border-color:rgba(255,242,206,.35)}
+.ckey.fn{background:rgba(255,242,206,.12);color:#FFF2CE}
+.ckey.eq{background:#FFF2CE;color:#020B38;border-color:#FFF2CE;grid-column:span 2}
+.ckey.eq:hover{background:#F4DF9F}
+.calc-hist{margin-top:.95rem;padding-top:.8rem;border-top:1px solid rgba(255,242,206,.14);font-size:.84rem;color:#B7C5DF}
+.calc-hist-list{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem;direction:ltr}
+.hist-pill{background:rgba(255,242,206,.08);border:1px solid rgba(255,242,206,.16);border-radius:8px;padding:.18rem .55rem;font-family:var(--mono);font-size:.78rem;color:#FFF2CE}
+
+.calc-code-panel{background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:1.2rem;box-shadow:var(--shadow)}
+.calc-tabs{display:flex;gap:.5rem;margin-bottom:.9rem;flex-wrap:wrap}
+.ctab{padding:.48rem .95rem;border-radius:10px;border:1.5px solid var(--line);background:var(--soft);color:var(--fg);font-weight:800;font-size:.88rem;cursor:pointer;transition:background-color .2s,color .2s}
+.ctab.active{background:var(--btn-prim-bg);color:var(--btn-prim-fg);border-color:var(--btn-prim-bg)}
+.terminal-box{margin-top:.85rem;background:#010726;border:1px solid rgba(255,242,206,.2);border-radius:12px;padding:.8rem 1rem;direction:ltr;font-family:var(--mono);font-size:.86rem;color:#7CE8B5}
+.terminal-box span{display:block;color:#8194B5;font-size:.75rem;margin-bottom:.25rem}
+
+/* ==========================================================================
+   7. CONTENT MANAGER MODAL (إدارة المحتوى)
+   ========================================================================== */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:100;background:rgba(2,11,56,.72);
+  backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:1rem;
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  width:min(860px,100%);max-height:90vh;display:flex;flex-direction:column;
+  background:var(--surface);color:var(--fg);border:1.5px solid var(--line);
+  border-radius:22px;box-shadow:0 30px 70px -20px rgba(0,0,0,.75);overflow:hidden;
+}
+.modal-head{
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding:1rem 1.35rem;background:linear-gradient(125deg,#020B38,#244075);color:#FFF2CE;
+}
+.modal-head h3{margin:0;font-size:1.25rem;font-weight:900}
+.modal-close{background:rgba(255,242,206,.14);color:#FFF2CE;border:1px solid rgba(255,242,206,.28);border-radius:10px;width:36px;height:36px;font-size:1.25rem;cursor:pointer;display:grid;place-items:center}
+.modal-close:hover{background:#FFF2CE;color:#020B38}
+
+.modal-tabs{display:flex;gap:.4rem;padding:.75rem 1.25rem;background:var(--soft);border-bottom:1.5px solid var(--line);flex-wrap:wrap}
+.mtab{padding:.48rem .95rem;border-radius:10px;border:1.5px solid transparent;background:transparent;color:var(--muted);font-weight:800;font-size:.9rem;cursor:pointer;transition:background-color .2s,color .2s}
+.mtab.active{background:var(--btn-prim-bg);color:var(--btn-prim-fg)}
+.modal-body{padding:1.25rem;overflow-y:auto;flex:1}
+
+.form-grid{display:grid;gap:.95rem}
+.form-row{display:grid;gap:.85rem}
+@media(min-width:640px){.form-row.two{grid-template-columns:1fr 1fr}}
+.field label{display:block;font-weight:800;font-size:.9rem;margin-bottom:.32rem}
+.field input[type="text"],.field select,.field textarea{
+  width:100%;padding:.65rem .85rem;border-radius:11px;border:1.5px solid var(--line);
+  background:var(--bg);color:var(--fg);font-size:.94rem;transition:border-color .2s;
+}
+.field textarea{min-height:86px;resize:vertical}
+.field textarea.mono-in,.field input.mono-in{direction:ltr;text-align:left;font-family:var(--mono);font-size:.88rem}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent-ui)}
+.sub-hint{font-size:.8rem;color:var(--muted);margin:.28rem 0 0}
+
+.type-pills{display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem}
+@media(min-width:620px){.type-pills{grid-template-columns:repeat(4,1fr)}}
+.tpill{padding:.58rem .5rem;border-radius:11px;border:1.5px solid var(--line);background:var(--soft);color:var(--fg);font-weight:800;font-size:.85rem;cursor:pointer;text-align:center}
+.tpill.active{background:var(--btn-prim-bg);color:var(--btn-prim-fg);border-color:var(--btn-prim-bg)}
+
+.icon-picker{display:flex;flex-wrap:wrap;gap:.5rem}
+.ipick{width:46px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);color:var(--fg);display:grid;place-items:center;cursor:pointer}
+.ipick.active{background:var(--btn-prim-bg);color:var(--btn-prim-fg);border-color:var(--btn-prim-bg)}
+
+.bug-pick-list{display:grid;gap:.35rem;margin-top:.4rem}
+.bug-pick-item{display:flex;align-items:center;gap:.65rem;padding:.45rem .75rem;border-radius:9px;border:1.5px solid var(--line);background:var(--code-bg);color:var(--code-fg);font-family:var(--mono);font-size:.86rem;direction:ltr;cursor:pointer;text-align:left}
+.bug-pick-item.active{border-color:#FFF2CE;box-shadow:0 0 0 2px rgba(255,242,206,.35)}
+
+.manage-list{display:grid;gap:.75rem}
+.manage-item{background:var(--soft);border:1.5px solid var(--line);border-radius:14px;padding:.9rem 1rem}
+.manage-top{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.manage-ex-list{margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--line);display:grid;gap:.45rem}
+.manage-ex-row{display:flex;align-items:center;justify-content:space-between;gap:.6rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.48rem .75rem;font-size:.88rem}
+.inline-confirm{display:inline-flex;align-items:center;gap:.35rem;background:var(--err-bg);padding:.22rem .5rem;border-radius:8px;border:1px solid var(--err)}
+
+.backup-grid{display:grid;gap:.9rem}
+.backup-card{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;background:var(--soft);border:1.5px solid var(--line);border-radius:14px;padding:1rem}
+.backup-card h4{margin:0 0 .2rem;font-size:1rem}
+.backup-card p{margin:0;font-size:.86rem;color:var(--muted)}
+.backup-card.danger-zone{border-color:var(--err);background:var(--err-bg)}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:1.3rem;left:50%;transform:translateX(-50%) translateY(20px);
+  z-index:200;background:#020B38;color:#FFF2CE;border:1.5px solid #FFF2CE;
+  padding:.68rem 1.25rem;border-radius:12px;font-weight:800;font-size:.94rem;
+  box-shadow:0 16px 36px -10px rgba(0,0,0,.65);opacity:0;pointer-events:none;
+  transition:opacity .25s ease,transform .25s ease;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+footer{padding:2rem 0 2.5rem;color:var(--muted);text-align:center;border-top:1.5px solid var(--line)}
+footer p{margin:0 auto;max-width:44rem;font-size:.94rem}
+
+/* Animations */
+@keyframes gradientShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(22px,-26px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes blink{50%{opacity:0}}
+@keyframes bounce{0%{transform:translateY(0) rotate(0)}30%{transform:translateY(-8px) rotate(-7deg)}60%{transform:translateY(0) rotate(5deg)}100%{transform:translateY(0)}}
+@keyframes enterPanel{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@keyframes conf{0%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(280deg) scale(.4)}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .conf{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app" dir="rtl" lang="ar">
+
+<!-- ===================== HERO ===================== -->
+<header class="hero">
+  <div class="shape s1" aria-hidden="true"></div>
+  <div class="shape s2" aria-hidden="true"></div>
+  <div class="shape s3" aria-hidden="true"></div>
+  <div class="shape s4" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand"><span class="logo">C++</span><span>بالبسيط</span></div>
+      <div class="nav-actions">
+        <button type="button" class="toplink" id="topLessons">الدروس</button>
+        <button type="button" class="toplink" id="topCodeBank">تحديات الكود</button>
+        <button type="button" class="toplink" id="topCalc">آلة حاسبة C++</button>
+        <button type="button" class="toplink highlight" id="openManagerBtn">+ إدارة المحتوى</button>
+        <button type="button" class="toplink" id="themeBtn" aria-label="تبديل المظهر">🌙 داكن</button>
+      </div>
+    </div>
+
+    <div class="hero-grid">
+      <div>
+        <h1>اتعلم <em>C++</em> من الصفر، خطوة بخطوة</h1>
+        <p class="tagline">دروس قصيرة بأكواد حقيقية، تمارين تفاعلية، وأسئلة برمجية كاملة تكتب فيها كود الحل وتقارنه بالإجابة النموذجية — وكمان تقدر تضيف أسئلتك بنفسك.</p>
+        <div class="hero-cta-row">
+          <button type="button" class="btn btn-cta" id="startBtn">ابدأ التعلم</button>
+          <button type="button" class="btn btn-hero-ghost" id="heroTryCodeBtn">جرّب أسئلة كتابة الكود</button>
+        </div>
+      </div>
+      <div class="win" aria-hidden="true">
+        <div class="win-bar"><i></i><i></i><i></i><span>main.cpp</span></div>
+<pre><code><span class="t-p">#include</span> &lt;iostream&gt;
+<span class="t-k">using namespace std</span>;
+
+<span class="t-k">int</span> main() {
+    <span class="t-k">cout</span> &lt;&lt; <span class="t-s">"Hello, C++!"</span>;
+    <span class="t-k">return</span> <span class="t-n">0</span>;<span class="caret"></span>
+}</code></pre>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ===================== LESSONS & PRACTICE ===================== -->
+  <section class="section" id="lessons">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <h2>اختار درس وابدأ التطبيق</h2>
+          <p id="lessonsSubtitle">٨ دروس مرتبة من الأسهل للأصعب، كل درس فيه شرح + ٤ تمارين منهم سؤال كتابة كود كامل.</p>
+        </div>
+        <div class="progress">
+          <div class="progress-top"><span>تقدمك</span><span id="progressText">0 من 32 تمرين</span></div>
+          <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="track"><div class="fill-bar" id="fillBar"></div></div>
+        </div>
+      </div>
+      <div class="cards reveal" id="cards"></div>
+      <article class="panel" id="panel" aria-labelledby="lessonTitle"></article>
+    </div>
+  </section>
+
+  <!-- ===================== DEDICATED FULL CODE CHALLENGES BANK ===================== -->
+  <section class="section bank-section" id="codeBank">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <h2>تحديات كتابة الكود (سؤال كامل + كود الحل)</h2>
+          <p>هنا كل المسائل البرمجية الكاملة الموجودة في الموقع؛ اضغط «حل السؤال الآن» لتجربتها في المحرر أو أضف أسئلتك الخاصة بكود الحل.</p>
+        </div>
+        <div class="bank-head-actions">
+          <button type="button" class="btn btn-primary" id="addCodeExQuickBtn">+ أضف سؤال كود جديد</button>
+        </div>
+      </div>
+      <div class="bank-grid reveal" id="codeBankGrid"></div>
+    </div>
+  </section>
+
+  <!-- ===================== INTERACTIVE C++ CALCULATOR ===================== -->
+  <section class="section" id="calculator">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <h2>آلة حاسبة تفاعلية بلغة C++</h2>
+          <p>احسب أي عملية وشوف كود ++C بتاعها بيتكتب قدامك لحظة بلحظة، أو انسخ كود الآلة الحاسبة الكامل.</p>
+        </div>
+      </div>
+      <div class="calc-grid reveal">
+        <div class="calc-device">
+          <div class="calc-screen">
+            <div class="calc-expr" id="calcExpr">0</div>
+            <div class="calc-val" id="calcVal">0</div>
+          </div>
+          <div class="calc-keys" id="calcKeys">
+            <button type="button" class="ckey fn" data-act="clear">C</button>
+            <button type="button" class="ckey fn" data-act="back">⌫</button>
+            <button type="button" class="ckey op" data-op="%">%</button>
+            <button type="button" class="ckey op" data-op="/">÷</button>
+
+            <button type="button" class="ckey" data-num="7">7</button>
+            <button type="button" class="ckey" data-num="8">8</button>
+            <button type="button" class="ckey" data-num="9">9</button>
+            <button type="button" class="ckey op" data-op="*">×</button>
+
+            <button type="button" class="ckey" data-num="4">4</button>
+            <button type="button" class="ckey" data-num="5">5</button>
+            <button type="button" class="ckey" data-num="6">6</button>
+            <button type="button" class="ckey op" data-op="-">−</button>
+
+            <button type="button" class="ckey" data-num="1">1</button>
+            <button type="button" class="ckey" data-num="2">2</button>
+            <button type="button" class="ckey" data-num="3">3</button>
+            <button type="button" class="ckey op" data-op="+">+</button>
+
+            <button type="button" class="ckey fn" data-act="sign">±</button>
+            <button type="button" class="ckey" data-num="0">0</button>
+            <button type="button" class="ckey" data-num=".">.</button>
+            <button type="button" class="ckey eq" data-act="eq">=</button>
+          </div>
+          <div class="calc-hist">
+            <div>آخر العمليات:</div>
+            <div class="calc-hist-list" id="calcHistList"><span>لا توجد عمليات بعد</span></div>
+          </div>
+        </div>
+
+        <div class="calc-code-panel">
+          <div class="calc-tabs">
+            <button type="button" class="ctab active" data-ctab="live">كود العملية الحالية</button>
+            <button type="button" class="ctab" data-ctab="full">كود الآلة الحاسبة كامل (C++)</button>
+          </div>
+          <div class="code-wrap">
+            <div class="code-bar">
+              <span class="code-tag" id="calcCodeTag">live_operation.cpp</span>
+              <button type="button" class="copy-btn" id="copyCalcCodeBtn">نسخ الكود</button>
+            </div>
+            <pre class="code" dir="ltr"><code id="calcCodeOut"></code></pre>
+          </div>
+          <div class="terminal-box" id="calcTerminal">
+            <span>Console Output:</span>
+            <div id="calcTermText">Ready... اختر أرقام واضغط = لعرض المخرجات</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>منصة «C++ بالبسيط» — جميع دروسك، تمارينك المضافة، وتقدمك محفوظة محلياً في متصفحك تلقائياً ويمكنك تصديرها في أي وقت.</p>
+  </div>
+</footer>
+
+<!-- ===================== CONTENT MANAGER MODAL ===================== -->
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">لوحة إدارة الدروس والتمارين</h3>
+      <button type="button" class="modal-close" id="closeModalBtn" aria-label="إغلاق">×</button>
+    </div>
+    <div class="modal-tabs" id="modalTabs">
+      <button type="button" class="mtab active" data-mtab="addEx">+ إضافة تمرين</button>
+      <button type="button" class="mtab" data-mtab="addLesson">+ إضافة درس</button>
+      <button type="button" class="mtab" data-mtab="manage">تعديل / حذف</button>
+      <button type="button" class="mtab" data-mtab="backup">حفظ ومشاركة</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ==========================================================================
+   1. HELPERS, ICONS & SYNTAX HIGHLIGHTER
+   ========================================================================== */
+var $=function(s,r){return (r||document).querySelector(s);};
+var app=$('.app'); app.classList.add('js-on');
+var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+var PROGRESS_KEY='cpp-basics-progress-v2';
+var LESSONS_KEY='cpp-basics-lessons-v2';
+var THEME_KEY='cpp-basics-theme-v1';
+
+var ICON_PATHS={
+  box:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8 8V5h8v3"/><path d="M9 14h6"/>',
+  layers:'<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>',
+  io:'<path d="M4 8h13"/><path d="M13 4l4 4-4 4"/><path d="M20 16H7"/><path d="M11 12l-4 4 4 4"/>',
+  branch:'<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10"/><path d="M18 10c0 5-12 2-12 7"/>',
+  loop:'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 013-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 01-3 3H3"/>',
+  brackets:'<path d="M8 4c-2 0-3 1-3 3v2c0 1-1 3-2 3 1 0 2 2 2 3v2c0 2 1 3 3 3"/><path d="M16 4c2 0 3 1 3 3v2c0 1 1 3 2 3-1 0-2 2-2 3v2c0 2-1 3-3 3"/>',
+  array:'<rect x="3" y="8" width="5" height="8" rx="1"/><rect x="9.5" y="8" width="5" height="8" rx="1"/><rect x="16" y="8" width="5" height="8" rx="1"/>',
+  pointer:'<path d="M5 3l14 7-6 2-2 6L5 3z"/>',
+  code:'<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+  star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'
+};
+
+function ic(p,sz){
+  var s=sz||26;
+  return '<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+}
+function getIconSvg(key,sz){return ic(ICON_PATHS[key]||ICON_PATHS.code,sz);}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function c(s){return '<code class="ic">'+esc(s)+'</code>';}
+function formatInlineCode(text){
+  return esc(text).replace(/`([^`]+)`/g,'<code class="ic">$1</code>');
+}
+
+var TOK=/(\/\/.*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(#include)|(___)|\b(int|double|float|char|string|bool|void|if|else|for|while|switch|case|break|default|return|cout|cin|endl|true|false|using|namespace|std|main|const|fmod|pow)\b|\b(\d+(?:\.\d+)?)\b/g;
+function hl(code){
+  var str=String(code||''), out='', last=0, m;
+  TOK.lastIndex=0;
+  while((m=TOK.exec(str))){
+    out+=esc(str.slice(last,m.index));
+    var k=m[1]?'c':m[2]?'s':m[3]?'p':m[4]?'blank':m[5]?'k':'n';
+    out+='<span class="t-'+k+'">'+esc(m[0])+'</span>';
+    last=TOK.lastIndex;
+  }
+  return out+esc(str.slice(last));
+}
+function norm(s){return String(s||'').replace(/\s+/g,'');}
+function stripComments(s){return String(s||'').replace(/\/\/[^\n]*/g,'').replace(/\/\*[\s\S]*?\*\//g,'');}
+function normCode(s){return stripComments(s).replace(/\s+/g,'').trim();}
+function hasArabic(s){return /[\u0600-\u06FF]/.test(String(s||''));}
+
+var toastTimer=null;
+function showToast(msg){
+  var t=$('#toast'); if(!t)return;
+  t.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove('show');},2600);
+}
+function copyText(text,okMsg){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){showToast(okMsg||'تم النسخ بنجاح!');}).catch(function(){fallbackCopy(text,okMsg);});
+  }else{fallbackCopy(text,okMsg);}
+}
+function fallbackCopy(text,okMsg){
+  try{
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();
+    showToast(okMsg||'تم النسخ بنجاح!');
+  }catch(e){showToast('تعذّر النسخ تلقائياً');}
+}
+
+/* ==========================================================================
+   2. DEFAULT LESSONS (8 LESSONS × 4 EXERCISES = 32, INCLUDING 8 FULL CODE TASKS)
+   ========================================================================== */
+function getDefaultLessons(){
+  return [
+    {id:'vars',ar:'المتغيرات',en:'Variables',iconKey:'box',
+     intro:'المتغير زي صندوق ليه اسم، بتخزن جواه قيمة وتقدر تغيّرها في أي وقت. لازم تحدد نوع القيمة قبل اسم المتغير.',
+     points:['اكتب النوع الأول، مثلًا `int` للأرقام الصحيحة.','بعد كده اسم المتغير ثم `=` والقيمة.','كل سطر لازم ينتهي بـ `;` (فاصلة منقوطة).'],
+     code:'int age = 20;\nage = 21;\ncout << age;   // 21',
+     exercises:[
+      {type:'mcq',prompt:'إيه الناتج اللي هيظهر؟',code:'int x = 5;\nx = x + 3;\ncout << x;',options:['5','8','3','x'],answer:1,why:'x بدأ بـ 5 وبعدين اتضاف عليه 3، فبقى 8 وده اللي اتطبع.'},
+      {type:'fill',prompt:'أكمل الفراغ عشان تخزن رقم صحيح اسمه score.',code:'___ score = 100;',answers:['int'],why:'int هو نوع الأرقام الصحيحة في C++.'},
+      {type:'bug',prompt:'أنهي سطر فيه غلط؟',lines:['int a = 10;','int b = 20','cout << a + b;'],answer:1,why:'السطر التاني ناقصه ; في الآخر. كل جملة في C++ لازم تنتهي بفاصلة منقوطة.'},
+      {type:'code',prompt:'اكتب كود C++ يعرّف متغيرين من نوع int باسم a قيمته 10 و b قيمته 5، ثم يطبع مجموعهما باستخدام cout.',starter:'// عرّف المتغيرين a و b ثم اطبع مجموعهما\n',solution:'int a = 10;\nint b = 5;\ncout << a + b;',mustInclude:['int','a = 10','b = 5','cout <<'],why:'عرّفنا المتغيرين a و b من نوع int ثم طبعنا مجموعهما بـ cout << a + b; ليكون الناتج 15.'}
+     ]},
+    {id:'types',ar:'أنواع البيانات',en:'Data Types',iconKey:'layers',
+     intro:'النوع بيقول للكمبيوتر القيمة دي إيه: رقم صحيح، رقم بكسور، حرف، نص ولا صح/غلط.',
+     points:['`int` للأرقام الصحيحة زي `5`.','`double` للأرقام اللي فيها كسور زي `3.14`.','`char` لحرف واحد بين علامتي مفردتين.','`string` للنص بين علامتي تنصيص و `bool` للقيمة `true` أو `false`.'],
+     code:'int level = 3;\ndouble price = 9.5;\nchar grade = \'A\';\nstring name = "Omar";\nbool done = true;',
+     exercises:[
+      {type:'mcq',prompt:'إيه أنسب نوع لتخزين القيمة 3.14؟',options:['int','double','char','bool'],answer:1,why:'double بيخزن الأرقام اللي فيها كسور، أما int فبيشيل الكسر.'},
+      {type:'fill',prompt:'أكمل الفراغ عشان تخزن حرف واحد.',code:"___ letter = 'A';",answers:['char'],why:'char هو النوع المخصص لحرف واحد.'},
+      {type:'bug',prompt:'أنهي سطر فيه غلط؟',lines:['int age = 18;','int name = "Sara";','bool ok = true;'],answer:1,why:'int للأرقام بس. النص لازم يتخزن في متغير نوعه string.'},
+      {type:'code',prompt:'اكتب كود C++ يعرّف متغير string اسمه name قيمته "Ali" ومتغير double اسمه gpa قيمته 3.8، ثم يطبع الاسم.',starter:'// عرّف المتغيرين name و gpa ثم اطبع name\n',solution:'string name = "Ali";\ndouble gpa = 3.8;\ncout << name;',mustInclude:['string','"Ali"','double','3.8','cout <<'],why:'استخدمنا string لتخزين النص بين علامتي تنصيص و double للرقم العشري 3.8 ثم طبعنا الاسم.'}
+     ]},
+    {id:'io',ar:'الإدخال والإخراج',en:'Input / Output',iconKey:'io',
+     intro:'`cout` بتطبع على الشاشة و `cin` بتاخد قيمة من المستخدم. شكل الأسهم بيبيّن اتجاه البيانات.',
+     points:['`cout <<` بتطبع، والأسهم ناحية `cout`.','`cin >>` بتقرا، والأسهم ناحية المتغير.','`endl` بتنزل سطر جديد.'],
+     code:'#include <iostream>\nusing namespace std;\n\nint main() {\n    string name;\n    cout << "Your name? ";\n    cin >> name;\n    cout << "Hi " << name << endl;\n    return 0;\n}',
+     exercises:[
+      {type:'mcq',prompt:'إيه الناتج اللي هيظهر؟',code:'cout << "Hi" << 5;',options:['Hi5','Hi 5','5Hi','خطأ في الكود'],answer:0,why:'cout بتطبع القيم ورا بعض من غير مسافات، فبيظهر Hi5.'},
+      {type:'fill',prompt:'اكتب العلامة الصح عشان تقرا اسم من المستخدم.',code:'cin ___ name;',answers:['>>'],why:'cin بتستخدم >> و cout بتستخدم <<.'},
+      {type:'bug',prompt:'أنهي سطر فيه غلط؟',lines:['string city;','cout >> "Enter city: ";','cin >> city;'],answer:1,why:'cout بتستخدم << مش >>.'},
+      {type:'code',prompt:'اكتب برنامج C++ كامل يقرأ رقمين صحيحين a و b من المستخدم باستخدام cin، ثم يطبع مجموعهما.',starter:'#include <iostream>\nusing namespace std;\n\nint main() {\n    // اقرأ a و b واطبع مجموعهما\n    return 0;\n}',solution:'#include <iostream>\nusing namespace std;\n\nint main() {\n    int a, b;\n    cin >> a >> b;\n    cout << a + b;\n    return 0;\n}',mustInclude:['cin >>','cout <<','+'],why:'قرأنا الرقمين من المستخدم باستخدام cin >> ثم طبعنا حاصل جمعهما باستخدام cout <<.'}
+     ]},
+    {id:'ifelse',ar:'الشروط',en:'If / Else',iconKey:'branch',
+     intro:'الشرط بيخلي البرنامج ياخد قرار: لو الشرط صح ينفذ كود، ولو غلط ينفذ كود تاني.',
+     points:['`if (الشرط) { ... }` بتتنفذ لو الشرط صح.','`else` بتتنفذ لو الشرط غلط.','`==` للمقارنة و `=` للتخزين، ما تخلطش بينهم.'],
+     code:'int score = 70;\n\nif (score >= 50) {\n    cout << "Pass";\n} else {\n    cout << "Fail";\n}',
+     exercises:[
+      {type:'mcq',prompt:'إيه الناتج اللي هيظهر؟',code:'int x = 10;\nif (x > 5) cout << "A";\nelse cout << "B";',options:['A','B','AB','مفيش ناتج'],answer:0,why:'10 أكبر من 5 فالشرط صح، وبيتطبع A.'},
+      {type:'fill',prompt:'عايز تتأكد إن x بتساوي 10. إيه العلامة؟',code:'if (x ___ 10) {',answers:['=='],why:'المقارنة بتتكتب == . علامة = لوحدها بتخزن قيمة.'},
+      {type:'bug',prompt:'أنهي سطر فيه غلط؟',lines:['int x = 4;','if (x = 10) {','    cout << "Ten";','}'],answer:1,why:'x = 10 بتخزن 10 في x ومش بتقارن. المفروض x == 10.'},
+      {type:'code',prompt:'اكتب كود C++ يفحص المتغير int n = 8; لو كان زوجياً (باقي قسمته على 2 يساوي 0) يطبع "Even"، وإلا يطبع "Odd".',starter:'int n = 8;\n// اكتب شرط if / else هنا\n',solution:'int n = 8;\nif (n % 2 == 0) {\n    cout << "Even";\n} else {\n    cout << "Odd";\n}',mustInclude:['if','% 2 == 0','"Even"','else','"Odd"'],why:'إذا كان باقي قسمة n على 2 يساوي 0 فالرقم زوجي (Even)، وإلا فهو فردي (Odd).'}
+     ]},
+    {id:'loops',ar:'التكرار',en:'Loops',iconKey:'loop',
+     intro:'اللوب بيكرر الكود كذا مرة من غير ما تكتبه كذا مرة.',
+     points:['`for` لما تعرف عدد مرات التكرار.','`while` لما تكرر طول ما شرط معين صح.','ما تنساش تغيّر العداد، وإلا اللوب هيفضل شغال للأبد.'],
+     code:'for (int i = 1; i <= 3; i++) {\n    cout << i << " ";\n}\n// prints: 1 2 3',
+     exercises:[
+      {type:'mcq',prompt:'إيه الناتج اللي هيظهر؟',code:'for (int i = 0; i < 3; i++)\n    cout << i;',options:['012','123','0123','3'],answer:0,why:'i بيبدأ من 0 ويكمل طول ما هو أصغر من 3، فبيطبع 0 و1 و2.'},
+      {type:'fill',prompt:'أكمل الكلمة اللي بتبدأ بيها اللوب ده.',code:'___ (int i = 0; i < 5; i++) {',answers:['for'],why:'الشكل ده (بداية؛ شرط؛ زيادة) هو شكل لوب for.'},
+      {type:'bug',prompt:'أنهي سطر بيخلي اللوب مايخلصش؟',lines:['int i = 0;','while (i < 3) {','    cout << i;','    i--;','}'],answer:3,why:'i-- بيصغّر العداد فالشرط يفضل صح للأبد. المفروض i++.'},
+      {type:'code',prompt:'اكتب حلقة for بلغة C++ تطبع الأرقام من 1 إلى 5 وبين كل رقم واللي بعده مسافة.',starter:'// اكتب حلقة for من 1 إلى 5\n',solution:'for (int i = 1; i <= 5; i++) {\n    cout << i << " ";\n}',mustInclude:['for','i = 1','i <= 5','i++','cout <<'],why:'الحلقة تبدأ من 1 وتستمر طالما i <= 5 مع زيادة i++ في كل دورة.'}
+     ]},
+    {id:'funcs',ar:'الدوال',en:'Functions',iconKey:'brackets',
+     intro:'الدالة كود ليه اسم، بتكتبه مرة وتستخدمه كذا مرة. ممكن تاخد قيم وترجّع نتيجة.',
+     points:['النوع اللي الدالة بترجّعه بيتكتب الأول.','بعده اسم الدالة وأقواس فيها المدخلات.','`return` بترجّع النتيجة.'],
+     code:'int add(int a, int b) {\n    return a + b;\n}\n\ncout << add(2, 3);   // 5',
+     exercises:[
+      {type:'mcq',prompt:'إيه الناتج اللي هيظهر؟',code:'int add(int a, int b) {\n    return a + b;\n}\ncout << add(2, 3);',options:['23','5','6','خطأ في الكود'],answer:1,why:'الدالة بتجمع 2 + 3 وبترجّع 5.'},
+      {type:'fill',prompt:'الدالة دي بتطبع بس ومش بترجّع قيمة. إيه نوعها؟',code:'___ sayHi() {\n    cout << "Hi";\n}',answers:['void'],why:'void معناها إن الدالة مش بترجّع حاجة.'},
+      {type:'bug',prompt:'أنهي سطر فيه غلط؟',lines:['int square(int x) {','    x * x;','}'],answer:1,why:'الدالة لازم ترجّع النتيجة: return x * x;'},
+      {type:'code',prompt:'اكتب دالة بلغة C++ اسمها multiply تستقبل رقمين int (a و b) وترجّع حاصل ضربهما.',starter:'// اكتب دالة multiply هنا\n',solution:'int multiply(int a, int b) {\n    return a * b;\n}',mustInclude:['int multiply','return','*'],why:'الدالة نوعها int لأنها ترجّع رقماً صحيحاً، وتستخدم return a * b; لإرجاع ناتج الضرب.'}
+     ]},
+    {id:'arrays',ar:'المصفوفات',en:'Arrays',iconKey:'array',
+     intro:'المصفوفة بتخزن أكتر من قيمة من نفس النوع تحت اسم واحد، وكل قيمة ليها رقم مكان بيبدأ من 0.',
+     points:['`int nums[3] = {10, 20, 30};`','الترقيم بيبدأ من 0 مش من 1.','`nums[0]` هو أول عنصر.'],
+     code:'int nums[3] = {10, 20, 30};\n\ncout << nums[0];   // 10\ncout << nums[2];   // 30',
+     exercises:[
+      {type:'mcq',prompt:'إيه الناتج اللي هيظهر؟',code:'int a[3] = {10, 20, 30};\ncout << a[1];',options:['10','20','30','1'],answer:1,why:'a[1] هو العنصر التاني لأن الترقيم بيبدأ من 0.'},
+      {type:'fill',prompt:'المصفوفة فيها 4 عناصر. اكتب حجمها.',code:'int nums[___] = {1, 2, 3, 4};',answers:['4'],why:'الحجم بين الأقواس المربعة هو عدد العناصر: 4.'},
+      {type:'bug',prompt:'أنهي سطر فيه غلط؟',lines:['int a[3] = {1, 2, 3};','cout << a[3];'],answer:1,why:'أماكن المصفوفة 0 و1 و2 بس. a[3] برّه الحدود.'},
+      {type:'code',prompt:'اكتب كود C++ يعرّف مصفوفة int اسمها nums فيها القيم {5, 10, 15} ثم يطبع مجموع أول وآخر عنصر.',starter:'// عرّف المصفوفة nums واطبع مجموع العنصر الأول والأخير\n',solution:'int nums[3] = {5, 10, 15};\ncout << nums[0] + nums[2];',mustInclude:['nums','{5, 10, 15}','nums[0]','nums[2]','cout <<'],why:'أول عنصر هو nums[0] وآخر عنصر في مصفوفة من 3 عناصر هو nums[2]، ومجموعهما 20.'}
+     ]},
+    {id:'ptrs',ar:'المؤشرات',en:'Pointers',iconKey:'pointer',
+     intro:'المؤشر متغير بيخزن عنوان متغير تاني في الذاكرة. علامة & بتجيب العنوان وعلامة * بتوصّل للقيمة.',
+     points:['`&x` يعني عنوان المتغير x.','`int* p = &x;` يعني p بيشاور على x.','`*p` بتقرا القيمة اللي p بيشاور عليها.'],
+     code:'int x = 7;\nint* p = &x;\n\ncout << *p;   // 7\n*p = 9;       // x is now 9',
+     exercises:[
+      {type:'mcq',prompt:'إيه الناتج اللي هيظهر؟',code:'int x = 7;\nint* p = &x;\ncout << *p;',options:['7','عنوان x','p','0'],answer:0,why:'*p بتجيب القيمة اللي p بيشاور عليها، وهي 7.'},
+      {type:'fill',prompt:'أكمل العلامة اللي بتجيب عنوان x.',code:'int* p = ___x;',answers:['&'],why:'& قبل اسم المتغير بتدّيك عنوانه.'},
+      {type:'bug',prompt:'أنهي سطر فيه غلط؟',lines:['int x = 5;','int* p = x;','cout << *p;'],answer:1,why:'المؤشر لازم ياخد عنوان: int* p = &x;'},
+      {type:'code',prompt:'اكتب كود C++ يعرّف المتغير int x = 10; ومؤشر p يشاور على x، ثم يغيّر قيمة x إلى 25 باستخدام المؤشر *p.',starter:'int x = 10;\n// عرّف المؤشر p وغيّر قيمة x من خلاله إلى 25\n',solution:'int x = 10;\nint* p = &x;\n*p = 25;',mustInclude:['&x','*p = 25'],why:'خزّنّا عنوان x داخل المؤشر p باستخدام &x، ثم عدّلنا القيمة في هذا العنوان عبر *p = 25;.'}
+     ]}
+  ];
+}
+
+/* ==========================================================================
+   3. STATE MANAGEMENT & LOCALSTORAGE AUTO-MIGRATION
+   ========================================================================== */
+var LESSONS=getDefaultLessons();
+var results={}, curId=LESSONS[0].id;
+
+function loadState(){
+  var defaults=getDefaultLessons();
+  try{
+    var savedLessons=localStorage.getItem(LESSONS_KEY);
+    if(savedLessons){
+      var parsed=JSON.parse(savedLessons);
+      if(Array.isArray(parsed)&&parsed.length){
+        /* Auto-merge new default code exercises if user had older saved data */
+        parsed.forEach(function(L){
+          var defMatch=defaults.filter(function(d){return d.id===L.id;})[0];
+          if(defMatch){
+            var hasCode=Array.isArray(L.exercises)&&L.exercises.some(function(ex){return ex.type==='code';});
+            if(!hasCode){
+              defMatch.exercises.forEach(function(dex){
+                if(dex.type==='code') L.exercises.push(dex);
+              });
+            }
+          }
+        });
+        LESSONS=parsed;
+      }
+    }
+  }catch(e){LESSONS=defaults;}
+
+  try{
+    var raw=localStorage.getItem(PROGRESS_KEY);
+    if(raw){
+      var d=JSON.parse(raw);
+      if(d&&d.results)results=d.results;
+      if(d&&d.last)curId=d.last;
+    }
+  }catch(e){}
+
+  syncResultsShape();
+  if(!LESSONS.some(function(L){return L.id===curId;}))curId=LESSONS[0].id;
+}
+
+function syncResultsShape(){
+  LESSONS.forEach(function(L){
+    if(!Array.isArray(L.exercises))L.exercises=[];
+    var r=Array.isArray(results[L.id])?results[L.id]:[];
+    results[L.id]=L.exercises.map(function(_,i){
+      return r[i]===true?true:(r[i]===false?false:null);
+    });
+  });
+}
+
+function saveProgress(){
+  try{localStorage.setItem(PROGRESS_KEY,JSON.stringify({results:results,last:curId}));}catch(e){}
+}
+function saveLessons(){
+  syncResultsShape();
+  try{localStorage.setItem(LESSONS_KEY,JSON.stringify(LESSONS));}catch(e){}
+  saveProgress();
+}
+function cur(){return LESSONS.filter(function(L){return L.id===curId;})[0]||LESSONS[0];}
+
+function initUi(L,idx){
+  var ex=L&&L.exercises&&L.exercises[idx];
+  return {
+    idx:idx,
+    sel:null,
+    val:(ex&&ex.type==='code'&&ex.starter)?ex.starter:'',
+    done:false,
+    ok:false,
+    showSol:false
+  };
+}
+var ui={idx:0,sel:null,val:'',done:false,ok:false,showSol:false};
+
+/* ==========================================================================
+   4. THEME TOGGLE
+   ========================================================================== */
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme',theme);
+  var btn=$('#themeBtn');
+  if(btn)btn.textContent=theme==='dark'?'☀️ فاتح':'🌙 داكن';
+  try{localStorage.setItem(THEME_KEY,theme);}catch(e){}
+}
+(function initTheme(){
+  var t='light';
+  try{var s=localStorage.getItem(THEME_KEY);if(s==='dark'||s==='light')t=s;}catch(e){}
+  applyTheme(t);
+  $('#themeBtn').addEventListener('click',function(){
+    var now=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+    applyTheme(now);
+  });
+})();
+
+/* ==========================================================================
+   5. RENDER CARDS, LESSON PANEL, PRACTICE ENGINE & CODE BANK
+   ========================================================================== */
+var cardsEl=$('#cards'), panel=$('#panel');
+var TYPE_LABEL={mcq:'اختيار من متعدد',fill:'أكمل الفراغ',bug:'اكتشف الخطأ',code:'اكتب الكود'};
+var LETTERS=['أ','ب','ج','د'];
+
+function renderCards(){
+  cardsEl.innerHTML=LESSONS.map(function(L){
+    return '<button type="button" class="card" data-id="'+esc(L.id)+'">'+
+      '<span class="ico">'+getIconSvg(L.iconKey,26)+'</span>'+
+      '<span class="t">'+esc(L.ar)+'</span>'+
+      '<span class="e">'+esc(L.en)+'</span>'+
+      '<span class="dots" aria-hidden="true">'+L.exercises.map(function(){return '<i class="dot"></i>';}).join('')+'</span>'+
+    '</button>';
+  }).join('');
+  updateCards();
+}
+
+cardsEl.addEventListener('click',function(e){
+  var b=e.target.closest('.card'); if(!b)return;
+  selectLesson(b.getAttribute('data-id'),true);
+});
+
+function updateCards(){
+  Array.prototype.forEach.call(cardsEl.children,function(card){
+    var id=card.getAttribute('data-id');
+    card.classList.toggle('active',id===curId);
+    card.setAttribute('aria-current',id===curId?'true':'false');
+    var dots=card.querySelectorAll('.dot'), r=results[id]||[];
+    r.forEach(function(v,i){if(dots[i])dots[i].className='dot'+(v===true?' ok':v===false?' no':'');});
+  });
+}
+
+function updateProgress(){
+  var total=0, ok=0;
+  LESSONS.forEach(function(L){
+    total+=L.exercises.length;
+    ok+=(results[L.id]||[]).filter(function(v){return v===true;}).length;
+  });
+  var pct=total?Math.round(ok/total*100):0;
+  $('#fillBar').style.width=pct+'%';
+  $('#progressText').textContent=ok+' من '+total+' تمرين';
+  $('#track').setAttribute('aria-valuenow',String(pct));
+  var sub=$('#lessonsSubtitle');
+  if(sub)sub.textContent=LESSONS.length+' دروس تفاعلية ('+total+' تمرين منهم أسئلة كتابة كود كاملة). ابدأ من الأول أو اختار أي درس.';
+  var chip=$('#scoreChip');
+  if(chip){var r=results[curId]||[];chip.textContent=r.filter(function(v){return v===true;}).length+' / '+r.length;}
+}
+
+function updateAll(){
+  updateCards();
+  updateProgress();
+  renderCodeBank();
+}
+
+function lessonHTML(L){
+  return '<div class="lesson-head">'+
+    '<span class="lh-icon">'+getIconSvg(L.iconKey,28)+'</span>'+
+    '<div><h3 id="lessonTitle">'+esc(L.ar)+'</h3><p class="en">'+esc(L.en)+'</p></div>'+
+    '<div class="head-tools">'+
+      '<button type="button" class="btn btn-ghost btn-sm" id="addExToThisBtn">+ إضافة سؤال للدرس</button>'+
+      '<span class="score-chip" id="scoreChip" title="إجاباتك الصح في الدرس"></span>'+
+    '</div>'+
+  '</div>'+
+  '<div class="lesson-grid">'+
+    '<div class="explain">'+
+      '<p class="intro">'+formatInlineCode(L.intro)+'</p>'+
+      '<ul class="points">'+L.points.map(function(p){return '<li>'+formatInlineCode(p)+'</li>';}).join('')+'</ul>'+
+      '<div class="code-wrap">'+
+        '<div class="code-bar"><span class="code-tag">example.cpp</span><button type="button" class="copy-btn" id="copyLessonCodeBtn">نسخ الكود</button></div>'+
+        '<pre class="code" dir="ltr"><code>'+hl(L.code)+'</code></pre>'+
+      '</div>'+
+    '</div>'+
+    '<div class="practice" id="practice" aria-live="polite"></div>'+
+  '</div>';
+}
+
+function selectLesson(id,user,forceIdx){
+  curId=id;
+  var L=cur(), r=results[L.id]||[];
+  var startIdx;
+  if(typeof forceIdx==='number'&&forceIdx>=0&&forceIdx<L.exercises.length){
+    startIdx=forceIdx;
+  }else{
+    var first=r.indexOf(null);
+    startIdx=first===-1?r.length:first;
+  }
+  ui=initUi(L,startIdx);
+  saveProgress();
+  panel.innerHTML=lessonHTML(L);
+  panel.classList.remove('enter');
+  if(user&&!reduce){void panel.offsetWidth;panel.classList.add('enter');}
+
+  var cBtn=$('#copyLessonCodeBtn',panel);
+  if(cBtn)cBtn.onclick=function(){copyText(L.code,'تم نسخ كود الدرس!');};
+  var addBtn=$('#addExToThisBtn',panel);
+  if(addBtn)addBtn.onclick=function(){openModal('addEx',{lessonId:L.id,exType:'code'});};
+
+  renderPractice();
+  updateAll();
+
+  if(user){
+    var card=cardsEl.querySelector('[data-id="'+id+'"]');
+    if(card){card.classList.remove('pop');void card.offsetWidth;card.classList.add('pop');}
+    panel.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+  }
+}
+
+function renderPractice(justAnswered){
+  var L=cur(), box=$('#practice'), total=L.exercises.length, r=results[L.id]||[];
+  if(!box)return;
+
+  if(total===0){
+    box.innerHTML='<div class="sum"><p>لا توجد تمارين في هذا الدرس بعد.</p><div class="actions"><button type="button" class="btn btn-primary" id="emptyAddExBtn">+ أضف أول تمرين</button></div></div>';
+    $('#emptyAddExBtn',box).onclick=function(){openModal('addEx',{lessonId:L.id,exType:'code'});};
+    return;
+  }
+
+  var steps=L.exercises.map(function(exItem,i){
+    var k='step';
+    if(r[i]===true)k+=' ok';
+    else if(r[i]===false)k+=' no';
+    else if(i===ui.idx)k+=' cur';
+    if(exItem.type==='code')k+=' is-code';
+    return '<button type="button" class="'+k+'" data-step="'+i+'" title="التمرين '+(i+1)+': '+esc(TYPE_LABEL[exItem.type]||'')+'" aria-label="الانتقال إلى التمرين '+(i+1)+'"></button>';
+  }).join('');
+
+  var html='<div class="p-head"><h4>تمرّن بنفسك</h4><div class="steps" role="navigation" aria-label="خطوات التمارين">'+steps+'</div></div>';
+
+  if(ui.idx>=total){
+    var sc=r.filter(function(v){return v===true;}).length;
+    var msg=sc===total?'ممتاز! أنجزت كل تمارين الدرس.':(sc*2>=total?'أداء رائع! راجع الأخطاء وجرّب تاني.':'ولا يهمك، راجع الشرح وجرّب تاني.');
+    var li=LESSONS.indexOf(L), next=LESSONS[li+1];
+    html+='<div class="sum"><p class="big"><span dir="ltr">'+sc+' / '+total+'</span></p><p>'+msg+'</p><div class="actions">'+
+      '<button type="button" class="btn btn-ghost" id="redo">ابدأ التمارين من جديد</button>'+
+      (next?'<button type="button" class="btn btn-primary" id="nextLesson">الدرس الجاي: '+esc(next.ar)+'</button>':'')+
+    '</div></div>';
+    box.innerHTML=html;
+    $('#redo',box).onclick=function(){
+      results[L.id]=L.exercises.map(function(){return null;});
+      ui=initUi(L,0);
+      saveProgress();renderPractice();updateAll();
+    };
+    if(next)$('#nextLesson',box).onclick=function(){selectLesson(next.id,true);};
+    wireStepButtons(box,L,total);
+    return;
+  }
+
+  var ex=L.exercises[ui.idx], body='';
+  var firstCodeIdx=-1;
+  for(var ci=0;ci<L.exercises.length;ci++){if(L.exercises[ci].type==='code'){firstCodeIdx=ci;break;}}
+
+  body+='<div class="ex-top-row">'+
+    '<span class="chip'+(ex.type==='code'?' code-chip':'')+'">'+(ui.idx+1)+'/'+total+' • '+esc(TYPE_LABEL[ex.type]||ex.type)+'</span>'+
+    ((ex.type!=='code'&&firstCodeIdx!==-1)?'<button type="button" class="quick-code-btn" id="jumpToCodeBtn">⚡ انتقل لسؤال كتابة الكود</button>':'')+
+  '</div>';
+
+  body+='<p class="q">'+formatInlineCode(ex.prompt)+'</p>';
+
+  if(ex.type==='mcq'){
+    if(ex.code)body+='<pre class="code sm" dir="ltr"><code>'+hl(ex.code)+'</code></pre>';
+    body+='<div class="opts" role="radiogroup" aria-label="الاختيارات">'+ex.options.map(function(o,i){
+      var k='opt';
+      if(ui.done){if(i===ex.answer)k+=' right';else if(i===ui.sel)k+=' wrong';}
+      else if(i===ui.sel)k+=' sel';
+      var label=hasArabic(o)?esc(o):'<code>'+esc(o)+'</code>';
+      return '<button type="button" class="'+k+'" data-i="'+i+'" role="radio" aria-checked="'+(i===ui.sel)+'"'+(ui.done?' disabled':'')+'><span class="l">'+(LETTERS[i]||i+1)+'</span><span>'+label+'</span></button>';
+    }).join('')+'</div>';
+  }else if(ex.type==='bug'){
+    body+='<div class="bug" role="radiogroup" aria-label="سطور الكود">'+ex.lines.map(function(ln,i){
+      var k='bl';
+      if(ui.done){if(i===ex.answer)k+=' right';else if(i===ui.sel)k+=' wrong';}
+      else if(i===ui.sel)k+=' sel';
+      return '<button type="button" class="'+k+'" data-i="'+i+'" role="radio" aria-checked="'+(i===ui.sel)+'"'+(ui.done?' disabled':'')+'><span class="ln">'+(i+1)+'</span><code>'+(hl(ln)||'&nbsp;')+'</code></button>';
+    }).join('')+'</div>';
+  }else if(ex.type==='code'){
+    var boxCls='code-editor-box'+(ui.done?(ui.ok?' right':' wrong'):'');
+    body+='<div class="'+boxCls+'">'+
+      '<div class="code-editor-bar"><span>solution.cpp — اكتب حلك هنا</span><span>Tab للمسافات • Ctrl+Enter للتحقق</span></div>'+
+      '<textarea id="codeIn" class="code-editor" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="// اكتب كود C++ هنا..."'+(ui.done?' disabled':'')+'></textarea>'+
+    '</div>';
+    if(!ui.done&&ui.showSol){
+      body+='<div class="sol-wrap">'+
+        '<div class="sol-label"><span>كود الإجابة النموذجية:</span><button type="button" class="copy-btn" id="copySolPreBtn">نسخ الحل</button></div>'+
+        '<pre class="code sm" dir="ltr"><code>'+hl(ex.solution)+'</code></pre>'+
+      '</div>';
+    }
+  }else{
+    body+='<pre class="code sm" dir="ltr"><code>'+hl(ex.code)+'</code></pre>'+
+      '<label class="fl" for="fillIn">اكتب الإجابة:</label>'+
+      '<input id="fillIn" class="fill'+(ui.done?(ui.ok?' right':' wrong'):'')+'" type="text" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false"'+(ui.done?' disabled':'')+'>'+
+      '<p class="hint">C++ بتفرّق بين الحروف الكبيرة والصغيرة.</p>';
+  }
+
+  if(ui.done){
+    if(ex.type==='code'){
+      body+=ui.ok
+        ?'<div class="fb ok" role="status"><p class="fb-t">✓ ممتاز! كودك مطابق للحل</p>'+(ex.why?'<p>'+formatInlineCode(ex.why)+'</p>':'')+'</div>'
+        :'<div class="fb no" role="status"><p class="fb-t">قارن كودك بالحل النموذجي</p>'+(ex.why?'<p>'+formatInlineCode(ex.why)+'</p>':'')+'<p class="hint" style="margin-top:.35rem">لو كتبت حلاً صحيحاً بطريقة أو أسماء متغيرات مختلفة، تقدر تضغط «اعتمد حلي كصح ✓».</p></div>';
+      body+='<div class="sol-wrap">'+
+        '<div class="sol-label"><span>كود الإجابة النموذجية (C++):</span><button type="button" class="copy-btn" id="copySolDoneBtn">نسخ كود الحل</button></div>'+
+        '<pre class="code sm" dir="ltr"><code>'+hl(ex.solution)+'</code></pre>'+
+      '</div>';
+    }else{
+      var correct=ex.type==='mcq'?ex.options[ex.answer]:ex.type==='fill'?ex.answers[0]:('السطر '+(ex.answer+1)+': '+ex.lines[ex.answer].trim());
+      body+=ui.ok
+        ?'<div class="fb ok" role="status"><p class="fb-t">✓ صح! أحسنت</p><p>'+formatInlineCode(ex.why)+'</p></div>'
+        :'<div class="fb no" role="status"><p class="fb-t">✗ غلط</p><p>الإجابة الصح: <code class="ic">'+esc(correct)+'</code></p><p>'+formatInlineCode(ex.why)+'</p></div>';
+    }
+    var last=ui.idx===total-1;
+    body+='<div class="actions">'+
+      '<button type="button" class="btn btn-primary" id="nextBtn">'+(last?'شوف النتيجة':'التمرين التالي')+'</button>'+
+      ((ex.type==='code'&&!ui.ok)?'<button type="button" class="btn btn-ok" id="selfPassBtn">اعتمد حلي كصح ✓</button>':'')+
+      (ui.ok?'':'<button type="button" class="btn btn-ghost" id="retryBtn">حاول تاني</button>')+
+    '</div>';
+  }else{
+    var can=(ex.type==='fill'||ex.type==='code')?ui.val.trim()!=='':ui.sel!==null;
+    body+='<div class="actions">'+
+      '<button type="button" class="btn btn-primary" id="checkBtn"'+(can?'':' disabled')+'>تحقق من الإجابة</button>'+
+      (ex.type==='code'?'<button type="button" class="btn btn-ghost" id="toggleSolBtn">'+(ui.showSol?'إخفاء كود الحل':'اعرض كود الحل')+'</button>':'')+
+    '</div>';
+  }
+
+  box.innerHTML=html+body;
+
+  /* Wire inputs & buttons */
+  var fi=$('#fillIn',box);
+  if(fi){
+    fi.value=ui.val;
+    fi.addEventListener('input',function(){ui.val=fi.value;var b=$('#checkBtn',box);if(b)b.disabled=ui.val.trim()==='';});
+    fi.addEventListener('keydown',function(e){if(e.key==='Enter'&&!ui.done&&ui.val.trim()!=='')check();});
+  }
+  var ciEl=$('#codeIn',box);
+  if(ciEl){
+    ciEl.value=ui.val;
+    ciEl.addEventListener('input',function(){ui.val=ciEl.value;var b=$('#checkBtn',box);if(b)b.disabled=ui.val.trim()==='';});
+    ciEl.addEventListener('keydown',function(e){
+      if(e.key==='Tab'){
+        e.preventDefault();
+        var s=ciEl.selectionStart, en=ciEl.selectionEnd;
+        ciEl.value=ciEl.value.slice(0,s)+'    '+ciEl.value.slice(en);
+        ciEl.selectionStart=ciEl.selectionEnd=s+4;
+        ui.val=ciEl.value;
+      }else if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!ui.done&&ui.val.trim()!==''){
+        check();
+      }
+    });
+  }
+
+  var jumpBtn=$('#jumpToCodeBtn',box);
+  if(jumpBtn)jumpBtn.onclick=function(){ui=initUi(L,firstCodeIdx);renderPractice();};
+
+  var togSol=$('#toggleSolBtn',box);
+  if(togSol)togSol.onclick=function(){ui.showSol=!ui.showSol;renderPractice();};
+
+  var cpPre=$('#copySolPreBtn',box);
+  if(cpPre)cpPre.onclick=function(){copyText(ex.solution,'تم نسخ كود الحل!');};
+  var cpDone=$('#copySolDoneBtn',box);
+  if(cpDone)cpDone.onclick=function(){copyText(ex.solution,'تم نسخ كود الحل!');};
+
+  Array.prototype.forEach.call(box.querySelectorAll('.opt,.bl'),function(b){
+    b.addEventListener('click',function(){
+      ui.sel=parseInt(b.getAttribute('data-i'),10);
+      renderPractice();
+      var s=$('[data-i="'+ui.sel+'"]',$('#practice'));
+      if(s)s.focus();
+    });
+  });
+
+  wireStepButtons(box,L,total);
+
+  var cb=$('#checkBtn',box); if(cb)cb.onclick=check;
+  var nb=$('#nextBtn',box);
+  if(nb){
+    nb.onclick=function(){ui=initUi(L,ui.idx+1);renderPractice();};
+    if(justAnswered)nb.focus({preventScroll:true});
+  }
+  var sp=$('#selfPassBtn',box);
+  if(sp){
+    sp.onclick=function(){
+      results[L.id][ui.idx]=true;
+      ui.ok=true;
+      saveProgress();renderPractice(true);updateAll();
+      showToast('تم اعتماد حلك كإجابة صحيحة ✓');
+    };
+  }
+  var rb=$('#retryBtn',box);
+  if(rb){
+    rb.onclick=function(){
+      results[L.id][ui.idx]=null;
+      ui=initUi(L,ui.idx);
+      saveProgress();renderPractice();updateAll();
+    };
+  }
+
+  if(justAnswered&&ui.ok)burst($('.fb',box));
+}
+
+function wireStepButtons(box,L,total){
+  Array.prototype.forEach.call(box.querySelectorAll('[data-step]'),function(sb){
+    sb.addEventListener('click',function(){
+      var idx=parseInt(sb.getAttribute('data-step'),10);
+      if(!isNaN(idx)&&idx>=0&&idx<total){
+        ui=initUi(L,idx);
+        renderPractice();
+      }
+    });
+  });
+}
+
+function check(){
+  var L=cur(), ex=L.exercises[ui.idx], ok=false;
+  if(ex.type==='fill'){
+    ok=ex.answers.some(function(a){return norm(a)===norm(ui.val);});
+  }else if(ex.type==='code'){
+    var userN=normCode(ui.val), solN=normCode(ex.solution);
+    if(userN&&userN===solN){
+      ok=true;
+    }else if(Array.isArray(ex.mustInclude)&&ex.mustInclude.length&&userN.length>=6){
+      ok=ex.mustInclude.every(function(tok){
+        var nt=norm(tok);
+        return nt===''||userN.indexOf(nt)!==-1;
+      });
+    }
+  }else{
+    ok=ui.sel===ex.answer;
+  }
+  results[L.id][ui.idx]=ok;
+  ui.done=true;
+  ui.ok=ok;
+  saveProgress();
+  renderPractice(true);
+  updateAll();
+}
+
+function burst(host){
+  if(!host||reduce)return;
+  var colors=['#020B38','#244075','#FFF2CE','#1DA670','#F4DF9F'];
+  for(var i=0;i<18;i++){
+    var s=document.createElement('span'), a=Math.random()*Math.PI*2, d=55+Math.random()*85;
+    s.className='conf';
+    s.style.setProperty('--dx',Math.round(Math.cos(a)*d)+'px');
+    s.style.setProperty('--dy',Math.round(Math.sin(a)*d-28)+'px');
+    s.style.setProperty('--c',colors[i%colors.length]);
+    host.appendChild(s);
+  }
+  setTimeout(function(){Array.prototype.forEach.call(host.querySelectorAll('.conf'),function(n){n.remove();});},1050);
+}
+
+/* ---------- Code Challenges Bank Section ---------- */
+var openBankSols={};
+function renderCodeBank(){
+  var grid=$('#codeBankGrid'); if(!grid)return;
+  var items=[];
+  LESSONS.forEach(function(L){
+    L.exercises.forEach(function(ex,ei){
+      if(ex.type==='code'){
+        items.push({lesson:L,ex:ex,ei:ei,status:(results[L.id]||[])[ei]});
+      }
+    });
+  });
+
+  if(!items.length){
+    grid.innerHTML='<p style="color:var(--muted)">لا توجد أسئلة كتابة كود بعد. اضغط «+ أضف سؤال كود جديد» لإضافة أول سؤال!</p>';
+    return;
+  }
+
+  grid.innerHTML=items.map(function(item){
+    var key=item.lesson.id+'__'+item.ei;
+    var stText=item.status===true?'✓ تم الحل':(item.status===false?'جرّب تاني':'لم يُحل بعد');
+    var stCls=item.status===true?' ok':(item.status===false?' no':'');
+    var showing=!!openBankSols[key];
+    return '<div class="bank-card">'+
+      '<div class="bank-top">'+
+        '<span class="bank-lesson-tag">'+getIconSvg(item.lesson.iconKey,16)+' '+esc(item.lesson.ar)+'</span>'+
+        '<span class="bank-status'+stCls+'">'+stText+'</span>'+
+      '</div>'+
+      '<p class="bank-q">'+formatInlineCode(item.ex.prompt)+'</p>'+
+      (showing?'<div class="bank-sol-preview"><pre class="code" dir="ltr"><code>'+hl(item.ex.solution)+'</code></pre></div>':'')+
+      '<div class="bank-actions">'+
+        '<button type="button" class="btn btn-primary btn-sm" data-solve-lesson="'+esc(item.lesson.id)+'" data-solve-idx="'+item.ei+'">حل السؤال في المحرر</button>'+
+        '<button type="button" class="btn btn-ghost btn-sm" data-toggle-sol="'+esc(key)+'">'+(showing?'إخفاء كود الحل':'عرض كود الحل')+'</button>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+
+  Array.prototype.forEach.call(grid.querySelectorAll('[data-solve-lesson]'),function(btn){
+    btn.onclick=function(){
+      var lid=btn.getAttribute('data-solve-lesson');
+      var idx=parseInt(btn.getAttribute('data-solve-idx'),10);
+      selectLesson(lid,true,idx);
+      setTimeout(function(){var ci=$('#codeIn');if(ci)ci.focus();},450);
+    };
+  });
+  Array.prototype.forEach.call(grid.querySelectorAll('[data-toggle-sol]'),function(btn){
+    btn.onclick=function(){
+      var k=btn.getAttribute('data-toggle-sol');
+      openBankSols[k]=!openBankSols[k];
+      renderCodeBank();
+    };
+  });
+}
+
+/* ==========================================================================
+   6. INTERACTIVE C++ CALCULATOR
+   ========================================================================== */
+var calcState={cur:'0',prev:null,op:null,fresh:false,hist:[],tab:'live',lastOp:null};
+var FULL_CALC_CPP=[
+  '#include <iostream>',
+  '#include <cmath>',
+  'using namespace std;',
+  '',
+  'int main() {',
+  '    double num1, num2, result;',
+  '    char op;',
+  '',
+  '    cout << "Enter first number: ";',
+  '    cin >> num1;',
+  '    cout << "Enter operator (+, -, *, /, %): ";',
+  '    cin >> op;',
+  '    cout << "Enter second number: ";',
+  '    cin >> num2;',
+  '',
+  '    switch (op) {',
+  '        case \'+\': result = num1 + num2; break;',
+  '        case \'-\': result = num1 - num2; break;',
+  '        case \'*\': result = num1 * num2; break;',
+  '        case \'/\':',
+  '            if (num2 == 0) { cout << "Error: Divide by zero!\\n"; return 1; }',
+  '            result = num1 / num2; break;',
+  '        case \'%\':',
+  '            if (num2 == 0) { cout << "Error: Modulo by zero!\\n"; return 1; }',
+  '            result = fmod(num1, num2); break;',
+  '        default:',
+  '            cout << "Unsupported operator!\\n"; return 1;',
+  '    }',
+  '',
+  '    cout << "Result: " << num1 << " " << op << " " << num2 << " = " << result << endl;',
+  '    return 0;',
+  '}'
+].join('\n');
+
+function buildLiveCalcCode(){
+  if(!calcState.lastOp){
+    return [
+      '#include <iostream>',
+      'using namespace std;',
+      '',
+      'int main() {',
+      '    double a = 12, b = 4;',
+      '    cout << "Result = " << (a + b) << endl;',
+      '    return 0;',
+      '}'
+    ].join('\n');
+  }
+  var o=calcState.lastOp;
+  var needCmath=o.op==='%';
+  var exprLine=o.op==='%'?'double result = fmod(num1, num2);':'double result = num1 '+o.op+' num2;';
+  if(o.err){
+    return [
+      '#include <iostream>',
+      needCmath?'#include <cmath>':'',
+      'using namespace std;',
+      '',
+      'int main() {',
+      '    double num1 = '+o.a+', num2 = '+o.b+';',
+      '    if (num2 == 0) {',
+      '        cout << "Error: Cannot divide by zero!" << endl;',
+      '    }',
+      '    return 0;',
+      '}'
+    ].filter(Boolean).join('\n');
+  }
+  return [
+    '#include <iostream>',
+    needCmath?'#include <cmath>':'',
+    'using namespace std;',
+    '',
+    'int main() {',
+    '    double num1 = '+o.a+';',
+    '    double num2 = '+o.b+';',
+    '    '+exprLine,
+    '    cout << num1 << " '+o.op+' " << num2 << " = " << result << endl;',
+    '    return 0;',
+    '}'
+  ].filter(Boolean).join('\n');
+}
+
+function updateCalcUI(){
+  $('#calcVal').textContent=calcState.cur;
+  $('#calcExpr').textContent=calcState.prev!==null?(calcState.prev+' '+(calcState.op||'')+' '+(calcState.fresh?'':calcState.cur)):calcState.cur;
+  var codeText=calcState.tab==='full'?FULL_CALC_CPP:buildLiveCalcCode();
+  $('#calcCodeTag').textContent=calcState.tab==='full'?'calculator.cpp':'live_operation.cpp';
+  $('#calcCodeOut').innerHTML=hl(codeText);
+
+  var term=$('#calcTermText');
+  if(calcState.lastOp){
+    var o=calcState.lastOp;
+    term.textContent=o.err?('Error: Cannot '+(o.op==='%'?'modulo':'divide')+' by zero!'):(o.a+' '+o.op+' '+o.b+' = '+o.res);
+  }
+  var hlBox=$('#calcHistList');
+  if(calcState.hist.length){
+    hlBox.innerHTML=calcState.hist.map(function(h){return '<span class="hist-pill">'+esc(h)+'</span>';}).join('');
+  }else{
+    hlBox.innerHTML='<span>لا توجد عمليات بعد</span>';
+  }
+}
+
+function computeCalc(a,op,b){
+  if((op==='/'||op==='%')&&b===0)return {err:true};
+  var r=0;
+  if(op==='+')r=a+b;
+  else if(op==='-')r=a-b;
+  else if(op==='*')r=a*b;
+  else if(op==='/')r=a/b;
+  else if(op==='%')r=a%b;
+  r=Math.round(r*1e9)/1e9;
+  return {err:false,res:r};
+}
+
+$('#calcKeys').addEventListener('click',function(e){
+  var b=e.target.closest('.ckey'); if(!b)return;
+  var num=b.getAttribute('data-num'), op=b.getAttribute('data-op'), act=b.getAttribute('data-act');
+
+  if(num!==null){
+    if(calcState.fresh||calcState.cur==='Error'){calcState.cur=num==='.'?'0.':num;calcState.fresh=false;}
+    else if(num==='.'&&calcState.cur.indexOf('.')!==-1){return;}
+    else{calcState.cur=calcState.cur==='0'&&num!=='.'?num:calcState.cur+num;}
+  }else if(op){
+    if(calcState.prev!==null&&calcState.op&&!calcState.fresh){
+      var mid=computeCalc(parseFloat(calcState.prev),calcState.op,parseFloat(calcState.cur));
+      if(mid.err){calcState.cur='Error';calcState.prev=null;calcState.op=null;calcState.lastOp={a:calcState.prev,b:0,op:op,err:true};updateCalcUI();return;}
+      calcState.cur=String(mid.res);
+    }
+    calcState.prev=calcState.cur;
+    calcState.op=op;
+    calcState.fresh=true;
+  }else if(act==='clear'){
+    calcState.cur='0';calcState.prev=null;calcState.op=null;calcState.fresh=false;
+  }else if(act==='back'){
+    calcState.cur=calcState.cur.length>1?calcState.cur.slice(0,-1):'0';
+  }else if(act==='sign'){
+    if(calcState.cur!=='0'&&calcState.cur!=='Error'){
+      calcState.cur=calcState.cur.charAt(0)==='-'?calcState.cur.slice(1):'-'+calcState.cur;
+    }
+  }else if(act==='eq'){
+    if(calcState.prev!==null&&calcState.op){
+      var a=parseFloat(calcState.prev), bb=parseFloat(calcState.cur);
+      var out=computeCalc(a,calcState.op,bb);
+      if(out.err){
+        calcState.cur='Error';
+        calcState.lastOp={a:a,b:bb,op:calcState.op,err:true};
+      }else{
+        calcState.cur=String(out.res);
+        calcState.lastOp={a:a,b:bb,op:calcState.op,res:out.res,err:false};
+        calcState.hist.unshift(a+' '+calcState.op+' '+bb+' = '+out.res);
+        if(calcState.hist.length>6)calcState.hist.pop();
+      }
+      calcState.prev=null;calcState.op=null;calcState.fresh=true;
+    }
+  }
+  updateCalcUI();
+});
+
+Array.prototype.forEach.call(document.querySelectorAll('[data-ctab]'),function(t){
+  t.onclick=function(){
+    calcState.tab=t.getAttribute('data-ctab');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ctab]'),function(x){x.classList.toggle('active',x===t);});
+    updateCalcUI();
+  };
+});
+$('#copyCalcCodeBtn').onclick=function(){
+  copyText(calcState.tab==='full'?FULL_CALC_CPP:buildLiveCalcCode(),'تم نسخ كود الآلة الحاسبة!');
+};
+
+/* ==========================================================================
+   7. CONTENT MANAGER MODAL (ADD EXERCISE / ADD LESSON / MANAGE / BACKUP)
+   ========================================================================== */
+var modalBackdrop=$('#modalBackdrop'), modalBody=$('#modalBody');
+var mState={tab:'addEx',exLessonId:LESSONS[0].id,exType:'code',bugIdx:0,editLessonId:null,iconKey:'code',confirmKey:null};
+
+function openModal(tab,opts){
+  mState.tab=tab||'addEx';
+  mState.confirmKey=null;
+  if(opts&&opts.lessonId)mState.exLessonId=opts.lessonId;
+  else if(!LESSONS.some(function(l){return l.id===mState.exLessonId;}))mState.exLessonId=LESSONS[0].id;
+  if(opts&&opts.exType)mState.exType=opts.exType;
+  modalBackdrop.classList.add('open');
+  syncModalTabs();
+  renderModalBody();
+}
+function closeModal(){modalBackdrop.classList.remove('open');}
+
+function syncModalTabs(){
+  Array.prototype.forEach.call($('#modalTabs').children,function(btn){
+    btn.classList.toggle('active',btn.getAttribute('data-mtab')===mState.tab);
+  });
+}
+$('#modalTabs').addEventListener('click',function(e){
+  var b=e.target.closest('.mtab'); if(!b)return;
+  mState.tab=b.getAttribute('data-mtab');
+  mState.editLessonId=null;
+  mState.confirmKey=null;
+  syncModalTabs();
+  renderModalBody();
+});
+$('#closeModalBtn').onclick=closeModal;
+modalBackdrop.addEventListener('click',function(e){if(e.target===modalBackdrop)closeModal();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modalBackdrop.classList.contains('open'))closeModal();});
+
+function renderModalBody(){
+  if(mState.tab==='addEx')renderAddExForm();
+  else if(mState.tab==='addLesson')renderLessonForm();
+  else if(mState.tab==='manage')renderManageTab();
+  else renderBackupTab();
+}
+
+/* --- Tab 1: Add Exercise (including Full Question + Code Solution) --- */
+function renderAddExForm(){
+  var lessonOpts=LESSONS.map(function(L){
+    return '<option value="'+esc(L.id)+'"'+(L.id===mState.exLessonId?' selected':'')+'>'+esc(L.ar)+' ('+esc(L.en)+')</option>';
+  }).join('');
+
+  var dynamicFields='';
+  if(mState.exType==='code'){
+    dynamicFields=
+      '<div class="field"><label for="exCodeStarter">كود مبدئي يظهر للطالب قبل الحل (اختياري)</label>'+
+        '<textarea id="exCodeStarter" class="mono-in" placeholder="// مثال: اكتب الحل هنا"></textarea></div>'+
+      '<div class="field"><label for="exCodeSolution">كود الإجابة النموذجية الكامل (C++) *</label>'+
+        '<textarea id="exCodeSolution" class="mono-in" style="min-height:130px" placeholder="int x = 10;\ncout << x * 2;"></textarea>'+
+        '<div id="exSolPreview" style="margin-top:.5rem"></div></div>'+
+      '<div class="field"><label for="exCodeMust">كلمات/عناصر أساسية للتحقق الذكي (اختياري — افصل بينها بفاصلة ,)</label>'+
+        '<input id="exCodeMust" class="mono-in" type="text" placeholder="مثال: int, cout <<, return"></div>';
+  }else if(mState.exType==='mcq'){
+    dynamicFields=
+      '<div class="field"><label for="exMcqCode">كود السؤال (اختياري)</label>'+
+        '<textarea id="exMcqCode" class="mono-in" placeholder="int x = 5;\ncout << x + 1;"></textarea></div>'+
+      '<div class="form-row two">'+
+        '<div class="field"><label for="exOpt0">الاختيار أ *</label><input id="exOpt0" type="text" placeholder="5"></div>'+
+        '<div class="field"><label for="exOpt1">الاختيار ب *</label><input id="exOpt1" type="text" placeholder="6"></div>'+
+        '<div class="field"><label for="exOpt2">الاختيار ج (اختياري)</label><input id="exOpt2" type="text" placeholder="10"></div>'+
+        '<div class="field"><label for="exOpt3">الاختيار د (اختياري)</label><input id="exOpt3" type="text" placeholder="خطأ"></div>'+
+      '</div>'+
+      '<div class="field"><label for="exMcqAns">رقم الاختيار الصحيح</label>'+
+        '<select id="exMcqAns"><option value="0">أ (الأول)</option><option value="1">ب (الثاني)</option><option value="2">ج (الثالث)</option><option value="3">د (الرابع)</option></select></div>';
+  }else if(mState.exType==='fill'){
+    dynamicFields=
+      '<div class="field"><label for="exFillCode">الكود مع مكان الفراغ (استخدم ___) *</label>'+
+        '<div style="margin-bottom:.35rem"><button type="button" class="btn btn-ghost btn-sm" id="insertBlankBtn">+ إدراج ___</button></div>'+
+        '<textarea id="exFillCode" class="mono-in" placeholder="___ score = 100;"></textarea></div>'+
+      '<div class="field"><label for="exFillAns">الإجابة الصحيحة (يمكن فصل أكثر من صيغة بفاصلة ,) *</label>'+
+        '<input id="exFillAns" class="mono-in" type="text" placeholder="int"></div>';
+  }else{
+    dynamicFields=
+      '<div class="field"><label for="exBugLines">أسطر الكود (كل سطر في سطر جديد) *</label>'+
+        '<textarea id="exBugLines" class="mono-in" placeholder="int x = 5;\ncout << y;"></textarea>'+
+        '<p class="sub-hint">اضغط على السطر الخاطئ بالأسفل لتحديده:</p>'+
+        '<div class="bug-pick-list" id="bugPickList"></div></div>';
+  }
+
+  modalBody.innerHTML='<form class="form-grid" id="addExForm">'+
+    '<div class="field"><label for="exLessonSel">اختر الدرس</label><select id="exLessonSel">'+lessonOpts+'</select></div>'+
+    '<div class="field"><label>نوع السؤال</label><div class="type-pills">'+
+      '<button type="button" class="tpill'+(mState.exType==='code'?' active':'')+'" data-ext="code">سؤال كامل + كود الحل</button>'+
+      '<button type="button" class="tpill'+(mState.exType==='mcq'?' active':'')+'" data-ext="mcq">اختيار من متعدد</button>'+
+      '<button type="button" class="tpill'+(mState.exType==='fill'?' active':'')+'" data-ext="fill">أكمل الفراغ</button>'+
+      '<button type="button" class="tpill'+(mState.exType==='bug'?' active':'')+'" data-ext="bug">اكتشف الخطأ</button>'+
+    '</div></div>'+
+    '<div class="field"><label for="exPrompt">نص السؤال الكامل *</label>'+
+      '<textarea id="exPrompt" placeholder="اكتب نص السؤال المطلوب حله هنا..."></textarea></div>'+
+    dynamicFields+
+    '<div class="field"><label for="exWhy">شرح الإجابة (يظهر بعد الحل)</label>'+
+      '<input id="exWhy" type="text" placeholder="شرح مختصر لسبب صحة الكود أو الإجابة..."></div>'+
+    '<div class="actions"><button type="submit" class="btn btn-primary">حفظ وإضافة السؤال للموقع</button></div>'+
+  '</form>';
+
+  $('#exLessonSel',modalBody).onchange=function(e){mState.exLessonId=e.target.value;};
+  Array.prototype.forEach.call(modalBody.querySelectorAll('[data-ext]'),function(p){
+    p.onclick=function(){mState.exType=p.getAttribute('data-ext');mState.bugIdx=0;renderAddExForm();};
+  });
+
+  var solTa=$('#exCodeSolution',modalBody);
+  if(solTa){
+    var updateSolPreview=function(){
+      var pr=$('#exSolPreview',modalBody);
+      pr.innerHTML=solTa.value.trim()?'<pre class="code sm" dir="ltr"><code>'+hl(solTa.value)+'</code></pre>':'';
+    };
+    solTa.addEventListener('input',updateSolPreview);
+  }
+
+  var insBlank=$('#insertBlankBtn',modalBody);
+  if(insBlank){
+    insBlank.onclick=function(){
+      var ta=$('#exFillCode',modalBody), s=ta.selectionStart||0, en=ta.selectionEnd||0;
+      ta.value=ta.value.slice(0,s)+'___'+ta.value.slice(en);
+      ta.focus();
+    };
+  }
+
+  var bugTa=$('#exBugLines',modalBody);
+  if(bugTa){
+    var syncBugPicker=function(){
+      var lines=bugTa.value.split('\n').filter(function(l){return l.trim()!=='';});
+      if(mState.bugIdx>=lines.length)mState.bugIdx=0;
+      var list=$('#bugPickList',modalBody);
+      list.innerHTML=lines.map(function(ln,i){
+        return '<button type="button" class="bug-pick-item'+(i===mState.bugIdx?' active':'')+'" data-bi="'+i+'"><span>'+(i+1)+'.</span><code>'+hl(ln)+'</code></button>';
+      }).join('');
+      Array.prototype.forEach.call(list.querySelectorAll('[data-bi]'),function(b){
+        b.onclick=function(){mState.bugIdx=parseInt(b.getAttribute('data-bi'),10);syncBugPicker();};
+      });
+    };
+    bugTa.addEventListener('input',syncBugPicker);
+  }
+
+  $('#addExForm',modalBody).onsubmit=function(e){
+    e.preventDefault();
+    var targetL=LESSONS.filter(function(L){return L.id===mState.exLessonId;})[0];
+    if(!targetL)return;
+    var prompt=$('#exPrompt',modalBody).value.trim();
+    var why=$('#exWhy',modalBody).value.trim();
+    if(!prompt){showToast('اكتب نص السؤال أولاً');return;}
+
+    var newEx=null;
+    if(mState.exType==='code'){
+      var sol=$('#exCodeSolution',modalBody).value.trim();
+      var starter=$('#exCodeStarter',modalBody).value;
+      var mustRaw=$('#exCodeMust',modalBody).value.trim();
+      if(!sol){showToast('اكتب كود الإجابة النموذجية أولاً');return;}
+      var must=mustRaw?mustRaw.split(',').map(function(s){return s.trim();}).filter(Boolean):[];
+      newEx={type:'code',prompt:prompt,starter:starter,solution:sol,mustInclude:must,why:why||'قارن حلك بكود الإجابة النموذجية.'};
+    }else if(mState.exType==='mcq'){
+      var opts=[0,1,2,3].map(function(i){return $('#exOpt'+i,modalBody).value.trim();}).filter(Boolean);
+      var ans=parseInt($('#exMcqAns',modalBody).value,10);
+      var code=$('#exMcqCode',modalBody).value.trim();
+      if(opts.length<2){showToast('أضف اختيارين على الأقل');return;}
+      if(ans>=opts.length)ans=0;
+      newEx={type:'mcq',prompt:prompt,options:opts,answer:ans,why:why||'راجع الكود وتتبّع القيم.'};
+      if(code)newEx.code=code;
+    }else if(mState.exType==='fill'){
+      var fcode=$('#exFillCode',modalBody).value.trim();
+      var fans=$('#exFillAns',modalBody).value.split(',').map(function(s){return s.trim();}).filter(Boolean);
+      if(!fcode||fcode.indexOf('___')===-1){showToast('ضع ___ في مكان الفراغ داخل الكود');return;}
+      if(!fans.length){showToast('اكتب الإجابة الصحيحة');return;}
+      newEx={type:'fill',prompt:prompt,code:fcode,answers:fans,why:why||'الإجابة الصحيحة هي '+fans[0]};
+    }else{
+      var lines=$('#exBugLines',modalBody).value.split('\n').filter(function(l){return l.trim()!=='';});
+      if(lines.length<2){showToast('اكتب سطرين على الأقل');return;}
+      newEx={type:'bug',prompt:prompt,lines:lines,answer:mState.bugIdx,why:why||'الخطأ موجود في السطر رقم '+(mState.bugIdx+1)};
+    }
+
+    targetL.exercises.push(newEx);
+    saveLessons();
+    renderCards();
+    selectLesson(targetL.id,true,targetL.exercises.length-1);
+    closeModal();
+    showToast('تمت إضافة السؤال بنجاح إلى درس «'+targetL.ar+'»!');
+  };
+}
+
+/* --- Tab 2: Add / Edit Lesson --- */
+function renderLessonForm(){
+  var editing=mState.editLessonId?LESSONS.filter(function(L){return L.id===mState.editLessonId;})[0]:null;
+  if(editing)mState.iconKey=editing.iconKey||'code';
+  var iconsHtml=Object.keys(ICON_PATHS).map(function(k){
+    return '<button type="button" class="ipick'+(mState.iconKey===k?' active':'')+'" data-ik="'+k+'">'+getIconSvg(k,22)+'</button>';
+  }).join('');
+
+  modalBody.innerHTML='<form class="form-grid" id="lessonForm">'+
+    '<div class="form-row two">'+
+      '<div class="field"><label for="lAr">عنوان الدرس بالعربي *</label><input id="lAr" type="text" value="'+esc(editing?editing.ar:'')+'" placeholder="مثال: النصوص"></div>'+
+      '<div class="field"><label for="lEn">عنوان الدرس بالإنجليزي *</label><input id="lEn" class="mono-in" type="text" value="'+esc(editing?editing.en:'')+'" placeholder="Strings"></div>'+
+    '</div>'+
+    '<div class="field"><label>اختر أيقونة</label><div class="icon-picker" id="iconPicker">'+iconsHtml+'</div></div>'+
+    '<div class="field"><label for="lIntro">مقدمة الدرس * (استخدم `code` لتمييز الأوامر)</label><textarea id="lIntro" placeholder="شرح مبسط لفكرة الدرس...">'+(editing?esc(editing.intro):'')+'</textarea></div>'+
+    '<div class="field"><label for="lPoints">نقاط الدرس (كل نقطة في سطر جديد) *</label><textarea id="lPoints" placeholder="النقطة الأولى\nالنقطة الثانية">'+(editing?esc(editing.points.join('\n')):'')+'</textarea></div>'+
+    '<div class="field"><label for="lCode">كود المثال الرئيسي (C++) *</label><textarea id="lCode" class="mono-in" style="min-height:115px" placeholder="string msg = &quot;Hello&quot;;\ncout << msg;">'+(editing?esc(editing.code):'')+'</textarea><div id="lCodePrev" style="margin-top:.5rem"></div></div>'+
+    '<div class="actions"><button type="submit" class="btn btn-primary">'+(editing?'حفظ تعديلات الدرس':'إضافة الدرس للموقع')+'</button></div>'+
+  '</form>';
+
+  Array.prototype.forEach.call(modalBody.querySelectorAll('[data-ik]'),function(b){
+    b.onclick=function(){
+      mState.iconKey=b.getAttribute('data-ik');
+      Array.prototype.forEach.call(modalBody.querySelectorAll('[data-ik]'),function(x){x.classList.toggle('active',x===b);});
+    };
+  });
+  var lCode=$('#lCode',modalBody);
+  var syncPrev=function(){$('#lCodePrev',modalBody).innerHTML=lCode.value.trim()?'<pre class="code sm" dir="ltr"><code>'+hl(lCode.value)+'</code></pre>':'';};
+  syncPrev();
+  lCode.addEventListener('input',syncPrev);
+
+  $('#lessonForm',modalBody).onsubmit=function(e){
+    e.preventDefault();
+    var ar=$('#lAr',modalBody).value.trim(), en=$('#lEn',modalBody).value.trim();
+    var intro=$('#lIntro',modalBody).value.trim();
+    var points=$('#lPoints',modalBody).value.split('\n').map(function(s){return s.trim();}).filter(Boolean);
+    var code=$('#lCode',modalBody).value.trim();
+    if(!ar||!en||!intro||!code){showToast('أكمل الحقول المطلوبة أولاً');return;}
+    if(!points.length)points=['راجع الكود وجرّب التمارين.'];
+
+    if(editing){
+      editing.ar=ar;editing.en=en;editing.iconKey=mState.iconKey;editing.intro=intro;editing.points=points;editing.code=code;
+      saveLessons();renderCards();selectLesson(editing.id,false);closeModal();
+      showToast('تم حفظ تعديلات الدرس!');
+    }else{
+      var newId='custom_'+Date.now();
+      LESSONS.push({id:newId,ar:ar,en:en,iconKey:mState.iconKey,intro:intro,points:points,code:code,exercises:[]});
+      saveLessons();renderCards();selectLesson(newId,true);closeModal();
+      showToast('تمت إضافة درس «'+ar+'» بنجاح!');
+    }
+  };
+}
+
+/* --- Tab 3: Manage / Delete --- */
+function renderManageTab(){
+  modalBody.innerHTML='<div class="manage-list">'+LESSONS.map(function(L){
+    var delLKey='delL_'+L.id;
+    var exRows=L.exercises.map(function(ex,ei){
+      var delEKey='delE_'+L.id+'_'+ei;
+      return '<div class="manage-ex-row">'+
+        '<span><strong>'+(ei+1)+'. ['+esc(TYPE_LABEL[ex.type]||ex.type)+']</strong> '+esc(ex.prompt.slice(0,70))+(ex.prompt.length>70?'...':'')+'</span>'+
+        (mState.confirmKey===delEKey
+          ?'<span class="inline-confirm"><button type="button" class="btn btn-danger btn-sm" data-confirm-del-ex="'+esc(L.id)+'" data-ei="'+ei+'">تأكيد الحذف</button><button type="button" class="btn btn-ghost btn-sm" data-cancel-c="1">إلغاء</button></span>'
+          :'<button type="button" class="btn btn-ghost btn-sm" data-ask-c="'+delEKey+'">حذف</button>')+
+      '</div>';
+    }).join('');
+
+    return '<div class="manage-item">'+
+      '<div class="manage-top">'+
+        '<div><strong>'+esc(L.ar)+'</strong> <span style="color:var(--muted);font-family:var(--mono);font-size:.82rem">('+esc(L.en)+' • '+L.exercises.length+' تمارين)</span></div>'+
+        '<div style="display:flex;gap:.4rem;flex-wrap:wrap">'+
+          '<button type="button" class="btn btn-ghost btn-sm" data-edit-l="'+esc(L.id)+'">تعديل الدرس</button>'+
+          (LESSONS.length>1?(mState.confirmKey===delLKey
+            ?'<span class="inline-confirm"><button type="button" class="btn btn-danger btn-sm" data-confirm-del-l="'+esc(L.id)+'">تأكيد حذف الدرس</button><button type="button" class="btn btn-ghost btn-sm" data-cancel-c="1">إلغاء</button></span>'
+            :'<button type="button" class="btn btn-ghost btn-sm" data-ask-c="'+delLKey+'">حذف</button>'):'')+
+        '</div>'+
+      '</div>'+
+      '<div class="manage-ex-list">'+(exRows||'<span style="color:var(--muted);font-size:.86rem">لا توجد تمارين</span>')+'</div>'+
+    '</div>';
+  }).join('')+'</div>';
+
+  Array.prototype.forEach.call(modalBody.querySelectorAll('[data-edit-l]'),function(b){
+    b.onclick=function(){mState.editLessonId=b.getAttribute('data-edit-l');mState.tab='addLesson';syncModalTabs();renderLessonForm();};
+  });
+  Array.prototype.forEach.call(modalBody.querySelectorAll('[data-ask-c]'),function(b){
+    b.onclick=function(){mState.confirmKey=b.getAttribute('data-ask-c');renderManageTab();};
+  });
+  Array.prototype.forEach.call(modalBody.querySelectorAll('[data-cancel-c]'),function(b){
+    b.onclick=function(){mState.confirmKey=null;renderManageTab();};
+  });
+  Array.prototype.forEach.call(modalBody.querySelectorAll('[data-confirm-del-ex]'),function(b){
+    b.onclick=function(){
+      var lid=b.getAttribute('data-confirm-del-ex'), ei=parseInt(b.getAttribute('data-ei'),10);
+      var L=LESSONS.filter(function(x){return x.id===lid;})[0];
+      if(L){L.exercises.splice(ei,1);if(results[lid])results[lid].splice(ei,1);saveLessons();renderCards();selectLesson(curId,false);mState.confirmKey=null;renderManageTab();showToast('تم حذف التمرين');}
+    };
+  });
+  Array.prototype.forEach.call(modalBody.querySelectorAll('[data-confirm-del-l]'),function(b){
+    b.onclick=function(){
+      var lid=b.getAttribute('data-confirm-del-l');
+      LESSONS=LESSONS.filter(function(x){return x.id!==lid;});
+      delete results[lid];
+      if(curId===lid)curId=LESSONS[0].id;
+      saveLessons();renderCards();selectLesson(curId,false);mState.confirmKey=null;renderManageTab();showToast('تم حذف الدرس');
+    };
+  });
+}
+
+/* --- Tab 4: Backup & Share --- */
+function renderBackupTab(){
+  var isResetConfirm=mState.confirmKey==='resetAll';
+  modalBody.innerHTML='<div class="backup-grid">'+
+    '<div class="backup-card"><div><h4>تصدير نسخة احتياطية (JSON)</h4><p>احفظ كل دروسك وتمارينك المضافة في ملف على جهازك.</p></div><button type="button" class="btn btn-primary btn-sm" id="expJsonBtn">تحميل JSON</button></div>'+
+    '<div class="backup-card"><div><h4>استيراد ملف دروس (JSON)</h4><p>استرجع ملف دروس محفوظ مسبقاً.</p></div><label class="btn btn-ghost btn-sm" style="margin:0">اختر ملف<input type="file" id="impJsonIn" accept=".json" style="display:none"></label></div>'+
+    '<div class="backup-card"><div><h4>نسخ بيانات LESSONS ككود</h4><p>انسخ جميع الدروس والتمارين الجاهزة لصقاً داخل كود الموقع.</p></div><button type="button" class="btn btn-ghost btn-sm" id="copyJsonBtn">نسخ الكود</button></div>'+
+    '<div class="backup-card danger-zone"><div><h4>استعادة الدروس الأصلية</h4><p>رجّع الـ 8 دروس و 32 تمرين الافتراضيين وامسح التعديلات المخصصة.</p></div>'+
+      (isResetConfirm
+        ?'<span class="inline-confirm"><button type="button" class="btn btn-danger btn-sm" id="doResetBtn">تأكيد الاستعادة</button><button type="button" class="btn btn-ghost btn-sm" id="cancelResetBtn">إلغاء</button></span>'
+        :'<button type="button" class="btn btn-danger btn-sm" id="askResetBtn">استعادة الافتراضي</button>')+
+    '</div>'+
+  '</div>';
+
+  $('#expJsonBtn',modalBody).onclick=function(){
+    var blob=new Blob([JSON.stringify(LESSONS,null,2)],{type:'application/json'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cpp-lessons-backup.json';a.click();
+    showToast('تم تحميل النسخة الاحتياطية!');
+  };
+  $('#impJsonIn',modalBody).onchange=function(e){
+    var f=e.target.files&&e.target.files[0]; if(!f)return;
+    var rd=new FileReader();
+    rd.onload=function(){
+      try{
+        var arr=JSON.parse(rd.result);
+        if(Array.isArray(arr)&&arr.length){
+          LESSONS=arr;curId=LESSONS[0].id;saveLessons();renderCards();selectLesson(curId,false);closeModal();
+          showToast('تم استيراد الدروس بنجاح!');
+        }else{showToast('ملف JSON غير صالح');}
+      }catch(err){showToast('خطأ في قراءة الملف');}
+    };
+    rd.readAsText(f);
+  };
+  $('#copyJsonBtn',modalBody).onclick=function(){copyText(JSON.stringify(LESSONS,null,2),'تم نسخ بيانات الدروس!');};
+  var ask=$('#askResetBtn',modalBody);
+  if(ask)ask.onclick=function(){mState.confirmKey='resetAll';renderBackupTab();};
+  var can=$('#cancelResetBtn',modalBody);
+  if(can)can.onclick=function(){mState.confirmKey=null;renderBackupTab();};
+  var doR=$('#doResetBtn',modalBody);
+  if(doR)doR.onclick=function(){
+    try{localStorage.removeItem(LESSONS_KEY);localStorage.removeItem(PROGRESS_KEY);}catch(e){}
+    LESSONS=getDefaultLessons();results={};curId=LESSONS[0].id;syncResultsShape();
+    renderCards();selectLesson(curId,false);closeModal();
+    showToast('تمت استعادة الـ 8 دروس و 32 تمرين الأصليين!');
+  };
+}
+
+/* ==========================================================================
+   8. NAVIGATION, REVEAL OBSERVER & BOOTSTRAP
+   ========================================================================== */
+function scrollToEl(sel){var el=$(sel);if(el)el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});}
+$('#startBtn').onclick=function(){scrollToEl('#lessons');};
+$('#topLessons').onclick=function(){scrollToEl('#lessons');};
+$('#topCodeBank').onclick=function(){scrollToEl('#codeBank');};
+$('#heroTryCodeBtn').onclick=function(){scrollToEl('#codeBank');};
+$('#topCalc').onclick=function(){scrollToEl('#calculator');};
+$('#openManagerBtn').onclick=function(){openModal('addEx',{lessonId:curId,exType:'code'});};
+$('#addCodeExQuickBtn').onclick=function(){openModal('addEx',{lessonId:curId,exType:'code'});};
+
+var revealEls=document.querySelectorAll('.reveal');
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}});
+  },{threshold:.06});
+  Array.prototype.forEach.call(revealEls,function(el){io.observe(el);});
+}else{
+  Array.prototype.forEach.call(revealEls,function(el){el.classList.add('in');});
+}
+
+/* Boot app */
+loadState();
+renderCards();
+selectLesson(curId,false);
+updateCalcUI();
+})();
+</script>
+</body>
+</html>
